@@ -58,8 +58,8 @@ async function saveDub() {
 }
 async function openDub(d) {
   if (needName()) return;
-  const p = await savedPack(d.fp);
-  if (!p) return toast(`Load the pack "${d.title}" first, then open this dub again.`, 6000);
+  const p = await savedPack(d.fp).catch(e => { console.warn(e); return null; });   // missing or unreadable
+  if (!p) return toast(`Load the pack "${d.title}" again, then open this dub.`, 6000);
   hostPack(p);
   S.dubId = d.id;
   const me = id => id === d.me ? 'host' : id === 'host' ? 'was-host' : id;     // a dub from a friend's room: you're the host now
