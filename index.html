@@ -171,7 +171,9 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 .maker{display:grid;grid-template-columns:1fr 360px;gap:20px}
 .mkvid{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .mkvid video{width:100%;height:100%;object-fit:contain;display:block}
-#mkTl{width:100%;height:110px;display:block;border-radius:10px;background:#0a080d;border:1px solid var(--line);cursor:crosshair;margin-top:12px;touch-action:none}
+#mkTl{width:100%;height:150px;display:block;border-radius:10px;background:#0a080d;border:1px solid var(--line);cursor:crosshair;margin-top:12px;touch-action:none}
+#mkMini{width:100%;height:20px;display:block;border-radius:6px;margin-top:6px;cursor:pointer;touch-action:none}
+#mkCapNow:empty{display:none}
 .mkctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .mkctl .time{min-width:120px}
 .mkedit{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:end}
@@ -182,9 +184,13 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 .mklines li.sel{background:#2a1520;box-shadow:inset 3px 0 var(--red)}
 .mklines .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mklines button{padding:.2em .5em}
+.tktools{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end;font-size:14px}
+#tkList:not(:empty){margin-bottom:12px}
+.tktools input,.pv input{width:100%;accent-color:var(--red)}
+.pv{display:block;margin-bottom:8px;font-size:14px}
 .chipx{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:99px;background:#2a2333;margin:0 6px 6px 0;font-size:13px}
 .chipx button{padding:0 .45em;border:0;background:transparent;color:var(--dim)}
-@media (max-width:900px){.maker,.mkedit{grid-template-columns:1fr}}
+@media (max-width:900px){.maker,.mkedit,.tktools{grid-template-columns:1fr}}
 .ver{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:0;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2a2333;border:1px solid #4a405a;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:min(560px,90vw);z-index:20;line-height:1.4}
 #toast.on{opacity:1;transform:translateX(-50%)}
@@ -193,13 +199,13 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="onair" id="onair">ON AIR</span><span>DUB BOOTH</span><span class="ver" title="Version of the site you have open">v09.11-d</span></div>
+  <div class="brand"><span class="onair" id="onair">ON AIR</span><span>DUB BOOTH</span><span class="ver" title="Version of the site you have open">v23.12</span></div>
   <div class="steps" id="steps">
     <button data-phase="lobby">Lobby</button><span class="sep">›</span>
     <button data-phase="record">Booth</button><span class="sep">›</span>
     <button data-phase="premiere">Premiere</button>
   </div>
-  <span class="netdot" id="netdot"><i></i><span>offline</span></span>
+  <button id="leaveBtn" hidden>Leave</button><span class="netdot" id="netdot"><i></i><span>offline</span></span>
 </header>
 
 <main>
@@ -232,8 +238,12 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <input type="text" id="joinCode" placeholder="paste the link or the 6-letter code"></div>
       <button class="primary wide" id="joinBtn">Join game</button>
       <div class="err" id="joinErr"></div>
-      <p class="meta">After you join, the host will tell you which pack to load. You need the same pack zip they have.</p>
+      <p class="meta">After you join, the host will tell you which pack to load. You can load the same zip, or get it straight from them.</p>
     </div>
+  </div>
+  <div class="two" id="library" hidden>
+    <div class="panel"><h3>Your packs</h3><ol class="mklines" id="libPacks"></ol></div>
+    <div class="panel"><h3>Your dubs</h3><ol class="mklines" id="libDubs"></ol></div>
   </div>
 </section>
 
@@ -252,6 +262,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
       <div id="needPack" class="panel hot" hidden style="margin-bottom:18px">
         <h3>Load the same pack to play</h3>
         <p style="margin-top:0">The host is playing <b id="needTitle"></b>. Load that pack's zip (or folder) here.</p>
+        <button class="primary big wide" id="getPack" style="margin-bottom:12px">⬇ Get it from the host</button>
         <label class="drop" id="drop2">
           <b>Drop the pack .zip here</b>
           <span class="row">
@@ -312,6 +323,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
       <div class="locks">
         <label class="ck">🎭 Voice <select id="fxSel"></select></label>
         <button id="micBtn">🎙 Mic settings</button>
+        <label class="ck" id="trBox" hidden>💬 Captions <select id="trSel"></select></label>
       </div>
       <div class="locks">
         <label class="ck"><input type="checkbox" id="optRecVid" checked> Show the scene while recording</label>
@@ -319,12 +331,20 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <label class="ck"><input type="checkbox" id="optCount" checked> 3-2-1 countdown</label>
         <label class="ck"><input type="checkbox" id="optAutoplay" checked> Play my take back after recording</label>
       </div>
+      <div class="panel" id="takeTools" hidden>
+        <div class="row" id="tkList"></div>
+        <div class="tktools">
+          <label>Take volume <b id="tkVolTxt"></b><input type="range" id="tkVol" min="0" max="3" step="0.05"></label>
+          <label>Timing <b id="tkNudgeTxt"></b><input type="range" id="tkNudge" min="-500" max="500" step="10"></label>
+          <button id="tkTrim">✂ Trim</button>
+        </div>
+      </div>
       <div class="judges" id="judges" style="margin-top:14px"></div>
     </div>
     <aside class="side">
       <div class="row" style="justify-content:space-between">
         <h3 style="margin:0">Lines</h3>
-        <select id="filterSel"><option value="mine">My lines</option><option value="all">All lines</option></select>
+        <span class="row"><select id="filterSel" title="Which lines"></select><select id="orderSel" title="Order"><option value="time">Video order</option><option value="char">By character</option></select></span>
       </div>
       <ol id="lineList"></ol>
       <div class="panel"><h3>Team progress</h3><div id="progress"></div></div>
@@ -357,6 +377,9 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
     </div>
     <aside class="side">
       <div class="panel"><h3>Scoreboard</h3><div id="scoreboard"></div></div>
+      <div class="panel" id="pvPanel" hidden><h3>Player volume</h3><div id="pvList"></div>
+        <div class="row"><button id="pvEven">Even out</button><button id="pvReset">Reset</button></div>
+        <p class="meta">Changes what you hear and what you save.</p></div>
       <div id="premNext"></div>
       <div class="panel">
         <details>
@@ -364,7 +387,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
           <p class="meta">If the connection is acting up, export your takes and send the zip to whoever needs them.</p>
           <div class="row">
             <button id="expTakes">⬇ Export takes</button>
-            <span class="btn">⬆ Import<input type="file" id="impTakes" accept=".zip" multiple hidden></span>
+            <label class="btn">⬆ Import<input type="file" id="impTakes" accept=".zip" multiple hidden></label>
           </div>
           <p class="meta" id="impMsg"></p>
         </details>
@@ -373,7 +396,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <details>
           <summary>Video not showing?</summary>
           <p class="meta">Load a converted copy of the pack's video (.webm or .mp4):</p>
-          <span class="btn">Choose video file<input type="file" id="vidIn" accept="video/*,.ogv,.webm,.mp4" hidden></span>
+          <label class="btn">Choose video file<input type="file" id="vidIn" accept="video/*,.ogv,.webm,.mp4,.mkv,.avi,.wmv,.flv" hidden></label>
         </details>
       </div>
     </aside>
@@ -382,27 +405,40 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 <!-- ===================== PACK MAKER ===================== -->
 <section class="screen" id="scr-maker" hidden>
   <div class="row" style="justify-content:space-between;margin-bottom:6px">
-    <h2 style="margin:0">🎬 Pack Maker</h2><button id="mkBack">← Back</button>
+    <h2 style="margin:0">🎬 Pack Maker</h2><span class="row"><button id="mkOther" hidden>Open another video</button><button id="mkBack">← Back</button></span>
   </div>
-  <p class="sub" style="margin-top:4px">Turn any video into a pack: drag over the timeline to mark a line, pick who says it, type what they say. Then play it right away or download the zip to send your friends.</p>
+  <p class="sub" style="margin-top:4px">Turn any video into a pack: drag over the timeline to mark a line, pick who says it, type what they say. Drag a line to move it, or its edges to trim it. Then play it right away or download the zip for your friends.</p>
   <div id="mkStart" class="panel" style="max-width:640px">
     <label class="drop" id="mkDrop">
-      <b>Drop a video here</b>
-      <span class="btn primary">Choose video<input type="file" id="mkVidIn" accept="video/*,.mp4,.webm,.mov,.mkv,.m4v" hidden></span>
-      <span class="meta" id="mkLoadMsg">MP4 or WebM work best.</span>
+      <b>Drop a video here (or a pack .zip to edit it)</b>
+      <span class="btn primary">Choose video<input type="file" id="mkVidIn" accept="video/*,.zip,.mp4,.m4v,.webm,.mov,.mkv,.avi,.wmv,.asf,.flv,.f4v,.mpg,.mpeg,.vob,.ts,.mts,.m2ts,.3gp,.ogv,.ogm,.divx,.rmvb,.mxf,.gif" hidden></span>
+      <span class="meta">MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPG, TS, 3GP and more. Anything your friends' browsers can't play is converted on your computer first.</span>
+      <span class="meta" id="mkLoadMsg" style="color:var(--amber)"></span>
+      <button id="mkStop" hidden>Cancel</button>
     </label>
+    <div id="mkRecent" hidden style="margin-top:16px"><h3>Keep working on</h3><ol class="mklines" id="mkRecentList"></ol></div>
   </div>
   <div id="mkWork" class="maker" hidden>
     <div>
-      <div class="mkvid"><video id="mkVid" playsinline preload="auto"></video></div>
-      <canvas id="mkTl" width="1600" height="200"></canvas>
+      <div class="mkvid"><video id="mkVid" playsinline preload="auto"></video><div class="caps"><span id="mkCapNow"></span></div><audio id="mkSound" preload="auto"></audio></div>
+      <canvas id="mkTl"></canvas>
+      <canvas id="mkMini" title="The whole video: click to jump there"></canvas>
       <div class="mkctl">
         <button id="mkPlay" class="primary">▶ Play<kbd>Space</kbd></button>
         <span class="time" id="mkTime">0:00.0</span>
         <button id="mkBk">−1s<kbd>←</kbd></button><button id="mkFw">+1s<kbd>→</kbd></button>
         <button id="mkSetS">Start here<kbd>I</kbd></button><button id="mkSetE">End here<kbd>O</kbd></button>
         <button id="mkPlaySel">▶ Selection<kbd>P</kbd></button>
-        <label class="ck" style="margin-left:auto">Zoom <select id="mkZoom"><option value="0">Whole video</option><option value="60">60s</option><option value="20" selected>20s</option><option value="8">8s</option></select></label>
+        <label class="ck"><input type="checkbox" id="mkLoopCk"> Loop</label>
+        <label class="ck">Speed <select id="mkSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      </div>
+      <div class="mkctl">
+        <button id="mkUndo" title="Ctrl+Z">↶ Undo</button><button id="mkRedo" title="Ctrl+Y">↷ Redo</button>
+        <button id="mkSplit" title="Cut the line in two at the red playhead">✂ Split<kbd>S</kbd></button>
+        <button id="mkFind" title="Marks the loud parts as lines. A rough start: loud music gets marked too.">✨ Find voices</button>
+        <label class="btn">Import subtitles<input type="file" id="mkSrt" accept=".srt,.vtt,.ass,.ssa" hidden></label>
+        <button id="mkSubsIn" class="primary" hidden>Use the video's own subtitles</button>
+        <span class="row" style="margin-left:auto"><button id="mkZout" title="Zoom out (or use the mouse wheel)">−</button><button id="mkZfit">Fit</button><button id="mkZin" title="Zoom in">＋</button></span>
       </div>
       <div class="panel">
         <h3 id="mkEdTitle">New line</h3>
@@ -411,7 +447,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
           <div class="field" style="margin:0"><label for="mkCap">What they say (caption)</label><input type="text" id="mkCap" maxlength="200" placeholder="e.g. Someone has to get off her butt and work around here."></div>
           <div class="full row" style="justify-content:space-between">
             <span class="meta" id="mkSelTxt"></span>
-            <span class="row"><button id="mkCancel" hidden>Cancel<kbd>Esc</kbd></button><button class="primary" id="mkAdd">＋ Add line<kbd>Enter</kbd></button></span>
+            <span class="row"><button id="mkDup" disabled>Duplicate<kbd>D</kbd></button><button id="mkDel" disabled>Delete<kbd>Del</kbd></button><button class="primary" id="mkAdd">＋ Add line<kbd>Enter</kbd></button></span>
           </div>
         </div>
       </div>
@@ -427,9 +463,9 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
       <div class="panel"><h3 id="mkLinesHead">Lines</h3><ol class="mklines" id="mkLines"></ol></div>
       <div class="panel">
         <h3>Build</h3>
-        <label style="display:block;font-size:14px">Original voices left in the music during lines: <b id="mkDuckTxt">15%</b>
+        <div id="mkDuckBox"><label style="display:block;font-size:14px">Original voices left in the music during lines: <b id="mkDuckTxt">15%</b>
           <input type="range" id="mkDuck" min="0" max="100" step="5" value="15" style="width:100%;accent-color:var(--red)"></label>
-        <p class="meta" style="margin:6px 0 12px">The music track is the video's own sound, turned down while each line is spoken so your voices replace the originals.</p>
+        <p class="meta" style="margin:6px 0 12px">The music track is the video's own sound, turned down while each line is spoken so your voices replace the originals.</p></div>
         <button class="primary wide" id="mkPlayNow">▶ Play this pack now</button>
         <button class="wide" id="mkDownload" style="margin-top:8px">⬇ Download pack .zip</button>
         <p class="meta" id="mkMsg"></p>
@@ -444,16 +480,25 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
   <div class="field"><label for="micVol">Volume <span id="micVolTxt"></span></label><input type="range" id="micVol" min="0.2" max="3" step="0.05" style="width:100%;accent-color:var(--red)"></div>
   <label class="ck"><input type="checkbox" id="micNs"> Noise reduction</label>
   <label class="ck"><input type="checkbox" id="micEc"> Echo cancellation (helps if you use speakers)</label>
+  <label class="ck" id="micViBox"><input type="checkbox" id="micVi"> Voice isolation (cuts out everything but you)</label>
   <label class="ck"><input type="checkbox" id="micAgc"> Automatic volume</label>
   <div class="meter" style="margin:14px 0 6px"><div id="micMeter"></div></div>
   <div class="row"><button id="micTest">● Test: record 3 seconds</button><span class="meta" id="micTestMsg"></span></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="primary" id="micClose">Done</button></div>
+</dialog>
+<dialog id="trimDlg" class="dlg" style="width:min(720px,94vw)">
+  <h3>Trim your take</h3>
+  <p class="meta" style="margin-top:0">Drag the yellow handles around the part you want to keep.</p>
+  <canvas id="trimCv" style="width:100%;height:130px;display:block;border-radius:10px;touch-action:none;cursor:ew-resize"></canvas>
+  <p class="time" id="trimTxt"></p>
+  <div class="row" style="justify-content:space-between"><button id="trimPlay">▶ Listen</button><span class="row"><button id="trimCancel">Cancel</button><button class="primary" id="trimApply">Apply</button></span></div>
 </dialog>
 <div id="toast"></div>
 
 <script src="jszip.min.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="ogv.js"></script>
+<script src="convert.js"></script>
 <script>
 'use strict';
 /* ================================================================
@@ -638,7 +683,7 @@ async function loadZip(file) {
     if (!groups.has(dir)) groups.set(dir, new Map());
     groups.get(dir).set(name, zipEntry(file, e));
   }
-  return addGroups(groups);
+  return addGroups(groups, file);
 }
 async function loadZipSlow(file) {   // old way (reads the whole zip into memory); only used if the fast reader can't
   const zip = await JSZip.loadAsync(file);
@@ -662,7 +707,7 @@ function loadFolder(fileList) {
   }
   return addGroups(groups);
 }
-async function addGroups(groups) {
+async function addGroups(groups, zipFile = null) {
   const added = [];
   for (const [dir, files] of groups) {
     const isJson = [...files.keys()].some(k => /^pack\.json$/i.test(k));
@@ -674,6 +719,7 @@ async function addGroups(groups) {
     if (!isJson && !isIni && !isLoose) continue;
     try {
       const p = isJson ? await buildJsonPack(dir, files) : await buildPack(dir, files);
+      p.files = files; if (groups.size === 1) p.zipFile = zipFile;
       const dupe = S.packs.find(x => x.fp === p.fp);
       if (dupe) added.push(dupe); else { S.packs.push(p); added.push(p); }
       if (p.warnings.length) toast(`Heads up (${p.title}): ` + p.warnings.slice(0, 3).join(' · '), 9000);
@@ -826,14 +872,15 @@ function toMono(buf) {
   for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) out[i] += d[i] / buf.numberOfChannels; }
   return out;
 }
-function trimSilence(d, sr) {
+function trimSilence(d, sr) { const r = soundRange(d, sr); return r && d.slice(r[0], r[1]); }
+function soundRange(d, sr) {                    // where the sound starts and ends (in samples), or null if it's silent
   let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
   if (peak < 0.01) return null;
   const th = Math.max(0.012, peak * 0.08);
   let a = 0, b = d.length - 1;
   while (a < d.length && Math.abs(d[a]) < th) a++;
   while (b > a && Math.abs(d[b]) < th) b--;
-  return d.slice(Math.max(0, a - Math.floor(sr * 0.06)), Math.min(d.length, b + Math.floor(sr * 0.18)));
+  return [Math.max(0, a - Math.floor(sr * 0.06)), Math.min(d.length, b + Math.floor(sr * 0.18))];
 }
 function mkBuf(data, sr) { const b = ac().createBuffer(1, data.length, sr); b.copyToChannel(data, 0); return b; }
 // takes travel over the network as 16-bit PCM (halved sample rate to keep them small)
@@ -959,11 +1006,12 @@ function hostStart() {
   });
 }
 function hostConn(conn) {
+  if (conn.label === 'pack') return servePack(conn);
   conn.on('data', m => hostOnMsg(conn, m));
   conn.on('close', () => {
     NET.conns.delete(conn.peer);
     const pl = playerById(conn.peer);
-    if (pl) { pl.online = false; toast(`${pl.name} disconnected`); broadcastState(); }
+    if (pl && !S.leaving) { pl.online = false; toast(`${pl.name} disconnected`); broadcastState(); }
   });
   conn.on('error', e => console.warn('conn error', e));
 }
@@ -1036,7 +1084,7 @@ function guestJoin(code, name) {
     conn.on('open', () => sendTo(conn, { t: 'hello', name }));
     conn.on('data', m => { clearTimeout(giveUp); guestOnMsg(m); });
     conn.on('close', () => {
-      if (!S.inGame) return;
+      if (!S.inGame || S.leaving) return;
       setNet('error', 'disconnected');
       showBanner('Lost connection to the host.', 'Reconnect', () => { location.hash = 'join=' + code; guestJoin(code, S.me.name); });
     });
@@ -1057,12 +1105,13 @@ async function guestOnMsg(m) {
     S.hostPack = m.pack;
     setNet('online', 'connected');
     hideBanner();
-    const have = S.packs.find(p => p.fp === m.pack.fp);
+    const have = await savedPack(m.pack.fp).catch(() => null);   // played it before? no need to load it again
     if (have) usePack(have);
     else if (S.pack && S.pack.fp !== m.pack.fp) S.pack = null;
     go('lobby');
     return;
   }
+  if (m.t === 'kicked') { leaveGame('The host removed you from the game.'); return; }
   if (m.t === 'state') {
     S.players = m.players; S.roles = m.roles;
     const phaseChanged = S.phase !== m.phase; S.phase = m.phase;
@@ -1075,7 +1124,12 @@ async function guestOnMsg(m) {
   if (m.t === 'stop') remoteStop(m.offset);
 }
 function usePack(p) {
+  if (S.pack !== p) for (const l of p.lines) { l.take = null; l.takes = []; }   // a new game starts clean; the old takes are in Your dubs
+  if (S.pack !== p) { S.dubId = null; PV.clear(); }
   S.pack = p; S.idx = 0;
+  for (const l of p.lines) if (l.capOrig != null) l.caption = l.capOrig;
+  $('#trSel').value = '';
+  rememberPack(p);
   P.videoReady = null;
   if (!S.isHost) sendTo(NET.hostConn, { t: 'ready', fp: p.fp });
   preloadVideo();
@@ -1084,17 +1138,19 @@ function usePack(p) {
 /* ---------- takes ---------- */
 function takeMsg(line) {
   const { sr, pcm } = bufToPcm(line.take.buf);
-  return { t: 'take', line: line.id, pid: line.take.pid, name: line.take.name, judges: line.take.judges, sr, pcm };
+  return { t: 'take', line: line.id, pid: line.take.pid, name: line.take.name, judges: line.take.judges, vol: line.take.vol ?? 1, nudge: line.take.nudge || 0, sr, pcm };
 }
 function applyTake(m) {
   const line = S.pack?.lines.find(l => l.id === m.line);
   if (!line || !m.pcm) return false;
-  try { line.take = { buf: pcmToBuf(m.pcm, m.sr), pid: m.pid, name: String(m.name || 'Someone').slice(0, 20), judges: Array.isArray(m.judges) ? m.judges.slice(0, 3) : null }; }
+  try { line.take = { buf: pcmToBuf(m.pcm, m.sr), pid: m.pid, name: String(m.name || 'Someone').slice(0, 20), judges: Array.isArray(m.judges) ? m.judges.slice(0, 3) : null,
+    vol: Number.isFinite(m.vol) ? clamp(m.vol, 0, 3) : 1, nudge: Number.isFinite(m.nudge) ? clamp(m.nudge, -500, 500) : 0 }; }
   catch (e) { console.warn('bad take', e); return false; }
   onTakesChanged(line);
   return true;
 }
 function shareTake(line) {
+  saveDubSoon();
   const msg = takeMsg(line);
   if (S.isHost) broadcast(msg); else sendTo(NET.hostConn, msg);
 }
@@ -1107,6 +1163,7 @@ function go(name) {
   stopPreview(); stopScene();
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 'scr-' + name;
   S.screen = name;
+  $('#leaveBtn').hidden = !S.inGame || name === 'maker';
   renderSteps();
   if (name === 'home') renderHome();
   if (name === 'lobby') renderLobby();
@@ -1137,8 +1194,9 @@ function onStateChanged(phaseChanged = true) {
   if (S.screen === 'premiere') { renderScoreboard(); renderPremNext(); }
 }
 function onTakesChanged(line) {
+  saveDubSoon();
   if (S.screen === 'record') { renderList(); renderProgress(); if (curLine() === line && recState === 'idle') renderLine(); }
-  if (S.screen === 'premiere') { renderScoreboard(); if (!P.running) draw(P.offset); }
+  if (S.screen === 'premiere') { renderScoreboard(); renderPlayerVols(); if (!P.running) draw(P.offset); }
 }
 let bannerEl = null;
 function showBanner(text, btn, fn) {
@@ -1167,10 +1225,11 @@ function renderHome() {
     $('#joinCode').value = code;
     $('#joinPanel').classList.add('hot');
     $('#heroTitle').innerHTML = 'You\'ve been invited<br>to a <em>dub session.</em>';
-    $('#heroSub').textContent = 'Type your name and hit Join. Then load the same pack zip as the host, pick a role, and start recording.';
+    $('#heroSub').textContent = 'Type your name and hit Join. Then get the pack from the host, pick a role, and start recording.';
     document.querySelector('#scr-home .two').prepend($('#joinPanel'));
   }
   const g = $('#packGrid'); g.innerHTML = '';
+  renderLibrary();
   if (S.packs.length > 1) for (const p of S.packs) g.append(packCard(p, () => hostPack(p)));
 }
 function packCard(p, onclick) {
@@ -1202,7 +1261,7 @@ function hostPack(p) {
   S.isHost = true; S.inGame = true;
   S.me = { id: 'host', name: myName() };
   S.players = [{ id: 'host', name: S.me.name, color: COLORS[0], ready: true, online: true, host: true }];
-  S.roles = {}; S.phase = 'lobby';
+  S.roles = {}; S.phase = 'lobby'; S.pack = null;
   usePack(p);
   if (!NET.peer) hostStart();
   history.replaceState(null, '', location.pathname + location.search);
@@ -1273,6 +1332,8 @@ function renderLobby() {
 
   if (S.isHost && S.pack?.madeZip)             // a pack made in the Pack Maker: friends need the zip too
     ib.append(el('button', { class: 'wide', style: 'margin-top:10px', onclick: () => download(S.pack.madeZip.zip, S.pack.madeZip.name) }, '⬇ Download this pack to send your friends'));
+  if (S.isHost && S.pack?.video && S.players.length === 1)   // editing swaps the pack, so only before friends join
+    ib.append(el('button', { class: 'wide', style: 'margin-top:10px', onclick: () => mkFromPack(S.pack) }, '✏️ Edit this pack'));
   // players
   const pl = $('#plist'); pl.innerHTML = '';
   for (const p of S.players) {
@@ -1281,7 +1342,7 @@ function renderLobby() {
     pl.append(el('div', { class: 'p' }, el('span', { class: 'pdot', style: `background:${p.color}` }),
       el('div', { class: 'nm' }, p.name, p.id === S.me.id ? ' (you)' : '', p.host ? ' 👑' : '',
         el('div', { class: 'meta', style: 'font-weight:400' }, myRoles.length ? myRoles.join(', ') : 'no role yet')),
-      status));
+      status, S.isHost && !p.host && el('button', { title: `Remove ${p.name}`, onclick: () => kickPlayer(p) }, '✕')));
   }
 
   // roles
@@ -1322,13 +1383,21 @@ function renderLobby() {
 /* ================================================================
    BOOTH
    ================================================================ */
-const visibleLines = () => S.pack.lines.filter(l => S.filter === 'all' || isMine(l));
+const visibleLines = () => {                    // filter: mine, all, or c:<character>
+  const v = S.pack.lines.filter(l => S.filter === 'all' || (S.filter.startsWith('c:') ? l.chars[0] === S.filter.slice(2) : isMine(l)));
+  return S.order === 'char' ? v.sort((a, b) => S.pack.characters.indexOf(a.chars[0]) - S.pack.characters.indexOf(b.chars[0])) : v;   // stays in video order per character
+};
+function fillFilter() {
+  if (S.filter.startsWith('c:') && !S.pack.characters.includes(S.filter.slice(2))) S.filter = 'mine';
+  $('#filterSel').replaceChildren(el('option', { value: 'mine' }, 'My lines'), el('option', { value: 'all' }, 'All lines'), ...S.pack.characters.map(c => el('option', { value: 'c:' + c }, c)));
+  $('#filterSel').value = S.filter;
+}
 const curLine = () => S.pack.lines[S.idx];
 const hasName = l => l.caption.toLowerCase().includes(l.chars[0].toLowerCase());
 
 function renderBooth() {
   backBuf(S.pack).catch(() => {}); preloadVideo();   // warm up music + video for In scene
-  $('#filterSel').value = S.filter;
+  fillFilter();
   const vis = visibleLines();
   if (!vis.length && S.filter === 'mine') { S.filter = 'all'; $('#filterSel').value = 'all'; toast('You don\'t have a role, so here are all the lines. You can record the open ones.'); }
   if (!visibleLines().includes(curLine())) S.idx = S.pack.lines.indexOf(visibleLines()[0] ?? S.pack.lines[0]);
@@ -1339,6 +1408,8 @@ $('#filterSel').onchange = e => {
   const v = visibleLines(); if (v.length && !v.includes(curLine())) S.idx = S.pack.lines.indexOf(v[0]);
   renderLine(); renderList();
 };
+
+$('#orderSel').onchange = e => { S.order = e.target.value; renderLine(); renderList(); };
 
 async function renderLine() {
   if (S.screen !== 'record' || recState !== 'idle') return;
@@ -1358,7 +1429,7 @@ async function renderLine() {
   $('#bRec').title = canRecord(line) ? '' : `This is ${nameOf(owner)}'s line`;
   $('#bTake').disabled = !line.take;
   $('#bScene').disabled = !(S.pack.backing || V.ok);
-  renderJudges(line, false);
+  renderJudges(line, false); renderTakeTools(line);
   await refBuf(line).catch(() => null);            // the window needs the original's length
   if (curLine() !== line || recState !== 'idle') return;
   drawWave(line);
@@ -1445,7 +1516,7 @@ async function playOriginal() {
 }
 function playTake() {
   const line = curLine(); if (!line?.take || recState !== 'idle') return;
-  stopPreview(); stopScene(); ac(); playBuf(line.take.buf, 1.2);
+  stopPreview(); stopScene(); ac(); playBuf(line.take.buf, 1.2 * (line.take.vol ?? 1));
 }
 // Play the scene around this line (video + music + everyone's voices) on the booth screen.
 async function playInScene() {
@@ -1524,7 +1595,7 @@ function drawWave(line, elapsed = null) {
   const ref = line.refBuf, sr = ref.sampleRate, win = ref.duration;
   if (!line._mono) { line._mono = toMono(ref); line._lead = leadOf(line._mono, sr); }
   const take = elapsed == null ? (line.take?.raw || line.take?.buf) : null;   // compare the clean voice
-  const span = Math.max(win, take ? line._lead + take.duration : 0, elapsed ?? 0) + 0.2;
+  const span = Math.max(win, take ? line._lead + take.duration + Math.max(0, line.take.nudge || 0) / 1000 : 0, elapsed ?? 0) + 0.2;
   const pps = W / span;
   // seconds grid + the record window (everything after it is greyed out)
   g.font = '18px "JetBrains Mono", monospace'; g.textBaseline = 'bottom';
@@ -1532,7 +1603,7 @@ function drawWave(line, elapsed = null) {
   g.fillStyle = '#2c2636'; g.fillRect(0, mid, W, 1);
   g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(win * pps, 0, W, H);
   waveBars(g, line._mono, sr, 0, pps, mid, '#ff4fd8', elapsed == null ? 0.55 : 0.3);   // dimmed while recording so your voice stands out
-  if (take) waveBars(g, take.getChannelData(0), take.sampleRate, line._lead, pps, mid, '#3fd8ff', 0.75);   // lined up with the original's first word
+  if (take) waveBars(g, take.getChannelData(0), take.sampleRate, line._lead + (line.take.nudge || 0) / 1000, pps, mid, '#3fd8ff', 0.75);   // lined up with the original's first word
   if (elapsed != null) drawLiveWave(g, elapsed * pps, pps, mid, H);
   else {
     const pct = matchPct(line);
@@ -1611,7 +1682,7 @@ $('#fxSel').onchange = async e => {
   S.fx = e.target.value; store.set('dubbooth-fx', S.fx);
   const line = curLine();                       // re-voice the take on screen right away
   if (line?.take?.raw && line.take.pid === S.me.id && recState === 'idle') {
-    line.take.buf = await applyFx(line.take.raw, S.fx); line.take.fx = S.fx;
+    const t = line.take; t.fx = S.fx; t.buf = await applyFx(t.raw, S.fx);
     shareTake(line); stopPreview(); stopScene(); playBuf(line.take.buf, 1.2);
   }
 };
@@ -1619,15 +1690,15 @@ $('#fxSel').onchange = async e => {
 /* ---------------- Recording ---------------- */
 let micStream = null, analyser = null, mr = null, recTimer = null, recTick = null, recState = 'idle', cancelCount = false, recLive = [];
 // Mic settings are remembered in this browser. Recording goes mic -> volume -> recorder, so the volume slider applies.
-const MIC = Object.assign({ deviceId: '', gain: 1, ns: true, ec: true, agc: true }, (() => { try { return JSON.parse(store.get('dubbooth-mic') || '{}'); } catch { return {}; } })());
+const MIC = Object.assign({ deviceId: '', gain: 1, ns: true, ec: true, agc: true, vi: false }, (() => { try { return JSON.parse(store.get('dubbooth-mic') || '{}'); } catch { return {}; } })());
 const saveMic = () => store.set('dubbooth-mic', JSON.stringify(MIC));
 let micKey = '', micSrc = null, micGain = null, recDest = null;
 async function getMic() {
-  const key = JSON.stringify([MIC.deviceId, MIC.ns, MIC.ec, MIC.agc]);
+  const key = JSON.stringify([MIC.deviceId, MIC.ns, MIC.ec, MIC.agc, MIC.vi]);
   if (micStream && micStream.active && key === micKey) { micGain.gain.value = MIC.gain; return; }
   if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: 'Insecure' });
   micStream?.getTracks().forEach(t => t.stop());
-  const audio = { echoCancellation: MIC.ec, noiseSuppression: MIC.ns, autoGainControl: MIC.agc };
+  const audio = { echoCancellation: MIC.ec, noiseSuppression: MIC.ns, autoGainControl: MIC.agc, voiceIsolation: MIC.vi };
   if (MIC.deviceId) audio.deviceId = { exact: MIC.deviceId };
   try { micStream = await navigator.mediaDevices.getUserMedia({ audio }); }
   catch (e) {                                   // the saved mic was unplugged: fall back to the default one
@@ -1650,7 +1721,8 @@ async function openMicSettings() {
   const cur = MIC.deviceId || micStream.getAudioTracks()[0]?.getSettings?.().deviceId;
   $('#micSel').replaceChildren(...devs.map((d, i) => el('option', { value: d.deviceId, selected: d.deviceId === cur }, d.label || `Microphone ${i + 1}`)));
   $('#micVol').value = MIC.gain; $('#micVolTxt').textContent = Math.round(MIC.gain * 100) + '%';
-  $('#micNs').checked = MIC.ns; $('#micEc').checked = MIC.ec; $('#micAgc').checked = MIC.agc;
+  $('#micNs').checked = MIC.ns; $('#micEc').checked = MIC.ec; $('#micAgc').checked = MIC.agc; $('#micVi').checked = MIC.vi;
+  $('#micViBox').hidden = !navigator.mediaDevices.getSupportedConstraints().voiceIsolation;
   $('#micTestMsg').textContent = '';
   $('#micDlg').showModal();
   const buf = new Float32Array(analyser.fftSize);
@@ -1667,7 +1739,7 @@ $('#micBtn').onclick = openMicSettings;
 $('#micClose').onclick = () => $('#micDlg').close();
 $('#micSel').onchange = e => { MIC.deviceId = e.target.value; saveMic(); getMic().catch(err => toast(micError(err), 7000)); };
 $('#micVol').oninput = e => { MIC.gain = +e.target.value; $('#micVolTxt').textContent = Math.round(MIC.gain * 100) + '%'; if (micGain) micGain.gain.value = MIC.gain; saveMic(); };
-for (const [id, k] of [['#micNs', 'ns'], ['#micEc', 'ec'], ['#micAgc', 'agc']])
+for (const [id, k] of [['#micNs', 'ns'], ['#micEc', 'ec'], ['#micAgc', 'agc'], ['#micVi', 'vi']])
   $(id).onchange = e => { MIC[k] = e.target.checked; saveMic(); getMic().catch(err => toast(micError(err), 7000)); };
 $('#micTest').onclick = async () => {
   if (recState !== 'idle' || !recDest) return;
@@ -1766,15 +1838,15 @@ function stopRec() {
 async function finishTake(line, blob) {
   try {
     const raw = await decode(blob);
-    const trimmed = trimSilence(toMono(raw), raw.sampleRate);
-    if (!trimmed) toast('I heard nothing. Is the right mic selected?');
+    const mono = toMono(raw), sr = raw.sampleRate, range = soundRange(mono, sr);
+    if (!range) toast('I heard nothing. Is the right mic selected?');
     else {
-      const clean = mkBuf(trimmed, raw.sampleRate);
-      line.take = { buf: await applyFx(clean, S.fx), raw: clean, fx: S.fx, pid: S.me.id, name: S.me.name, judges: await judge(line, clean) };
+      const clean = mkBuf(mono.slice(...range), sr);
+      addTake(line, { buf: await applyFx(clean, S.fx), raw: clean, full: mkBuf(mono, sr), from: range[0] / sr, to: range[1] / sr, fx: S.fx, vol: 1, nudge: 0, pid: S.me.id, name: S.me.name, judges: await judge(line, clean) });
       shareTake(line);
     }
   } catch (e) { console.error(e); toast('Could not process that recording: ' + e.message); }
-  recState = 'idle'; setRecUI(); renderList(); renderProgress();
+  recState = 'idle'; setRecUI(); renderList(); renderProgress(); renderBoothNext();
   if (line.take?.pid === S.me.id && curLine() === line) {
     renderJudges(line, true);
     if ($('#optAutoplay').checked) playBuf(line.take.buf, 1.2);
@@ -1809,13 +1881,27 @@ function preloadVideo() { if (S.pack) loadVideo(S.pack).catch(e => console.warn(
 function loadVideo(p) {
   if (V.pack === p && V.loading) return V.loading;
   V.pack = p;
-  return V.loading = withTimeout((async () => {
+  return V.loading = (async () => {
     resetVideo();
     if (!p.video) { V.note = 'This pack has no video, so the line pictures play as a slideshow.'; return; }
     const name = p.video.name.toLowerCase(), isOgg = /\.(ogv|ogg)$/.test(name);
     const type = isOgg ? 'video/ogg' : name.endsWith('.webm') ? 'video/webm' : 'video/mp4';
-    await useVideoBlob(new Blob([await p.video.get()], { type }), isOgg);
-  })().catch(e => console.warn('video load failed', e)), 30000);
+    const raw = await p.video.get();
+    await useVideoBlob(new Blob([raw], { type }), isOgg);
+    if (!V.ok && V.pack === p && canConvert()) await useConverted(p, new File([raw], p.video.name));
+  })().catch(e => console.warn('video load failed', e));
+}
+// Nothing here can play the pack's video: convert it (once per pack), then use the copy.
+async function useConverted(p, file) {
+  const say = t => { if (V.pack !== p) return; V.note = t; if (S.screen === 'premiere') $('#vidNote').textContent = t; };
+  toast('This video needs converting first. It keeps going while you play.', 6000);
+  try {
+    p.converted ||= convertVideo(file, say);
+    const { file: mp4 } = await p.converted;
+    if (V.pack !== p) return;
+    await useVideoBlob(mp4, false);
+    if (V.ok) { V.note = ''; if (S.screen === 'premiere' && !P.running) setTimeout(enterPremiere, 0); }
+  } catch (e) { console.warn(e); p.converted = null; say('Couldn\'t convert this video, so the line pictures play as a slideshow.'); }
 }
 function resetVideo() {
   if (V.el) { try { V.el.pause(); } catch {} if (V.kind === 'ogv') V.el.remove(); }
@@ -1853,7 +1939,7 @@ async function useVideoBlob(blob, isOgg) {
   }
   V.note = location.protocol === 'file:'
     ? 'Video needs the online version of this site (opened as a file, the browser blocks the video decoder). Showing the line pictures instead.'
-    : 'Couldn\'t play this video, so the line pictures play as a slideshow. You can load a converted copy below.';
+    : 'Couldn\'t play this video, so the line pictures play as a slideshow. You can load another copy below.';
 }
 const vFrame = () => V.kind === 'ogv' ? V.el.querySelector('canvas') : V.el;
 const vTime = () => V.el?.currentTime || 0;
@@ -1889,7 +1975,8 @@ function vSeekWait(t, timeout = 8000) {
 $('#vidIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   stopShow(true); resetVideo();
-  V.loading = useVideoBlob(f, /\.(ogv|ogg)$/i.test(f.name));
+  const p = S.pack;
+  V.loading = useVideoBlob(f, /\.(ogv|ogg)$/i.test(f.name)).then(() => { if (!V.ok && canConvert()) { p.converted = null; return useConverted(p, f); } });
   await V.loading;
   toast(V.ok ? 'Video loaded.' : 'That video didn\'t play either.');
   if (S.screen === 'premiere') enterPremiere();
@@ -1994,7 +2081,7 @@ async function startShow(offset = 0, opts = {}) {
   const t0 = AC.currentTime + 0.1;
   const bg = AC.createGain(); bg.gain.value = +$('#volBack').value; bg.connect(master);
   const vg = AC.createGain(); vg.gain.value = +$('#volVoice').value; vg.connect(master);
-  Object.assign(P, { t0, offset, running: true, bg, vg, srcs: [], canvas, until: opts.until ?? P.dur, captions: opts.captions ?? $('#optCaps').checked, onEnd: opts.onEnd || null });
+  Object.assign(P, { t0, offset, running: true, bg, vg, srcs: [], pg: new Map(), canvas, until: opts.until ?? P.dur, captions: opts.captions ?? $('#optCaps').checked, onEnd: opts.onEnd || null });
   const add = (buf, gain, at) => {
     const s = AC.createBufferSource(); s.buffer = buf; s.connect(gain);
     if (at >= 0) s.start(t0 + at); else s.start(t0, -at);
@@ -2005,7 +2092,14 @@ async function startShow(offset = 0, opts = {}) {
   for (const l of (opts.silent ? [] : opts.only ? [opts.only] : p.lines)) {   // In scene: only this line's voice
     const buf = opts.useRef ? l.refBuf : (l.take?.buf || (fill ? l.refBuf : null));   // while recording: the original as a guide
     if (!buf) continue;
-    for (const ts of l.ts) if (ts - offset + buf.duration > 0) add(buf, vg, ts - offset);
+    let out = vg, late = 0;
+    if (buf === l.take?.buf && !opts.useRef) {     // take volume -> that player's volume -> all voices
+      const pid = l.take.pid;
+      if (!P.pg.has(pid)) { const pg = AC.createGain(); pg.gain.value = PV.get(pid) ?? 1; pg.connect(vg); P.pg.set(pid, pg); }
+      out = AC.createGain(); out.gain.value = l.take.vol ?? 1; out.connect(P.pg.get(pid));
+      late = (l.take.nudge || 0) / 1000;
+    }
+    for (const ts of l.ts) if (ts + late - offset + buf.duration > 0) add(buf, out, ts + late - offset);
   }
   if (V.ok) setTimeout(() => P.running && my === showToken && vPlay(), 100);   // video starts with the sound
   if (canvas === $('#cv')) $('#pPlay').textContent = '■ Stop';
@@ -2071,7 +2165,7 @@ async function enterPremiere() {
   $('#vidNote').textContent = 'Loading the scene…';
   const cv = $('#cv'); fitCanvas(cv);
   const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
-  renderScoreboard(); renderPremNext();
+  renderScoreboard(); renderPremNext(); renderPlayerVols();
   try { await withTimeout(Promise.all([backBuf(p).catch(() => null), loadVideo(p), ...p.lines.map(l => refBuf(l).catch(() => null))]), 30000); }
   catch (e) { console.error(e); }
   if (S.screen !== 'premiere' || S.pack !== p) return;
@@ -2126,7 +2220,7 @@ $('#pExport').onclick = () => {
   const cv = $('#cv');
   if (!cv.captureStream || !window.MediaRecorder) return toast('This browser can\'t record video. Try Chrome or Firefox.');
   ac();
-  const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
+  const mime = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
   const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...mediaDest.stream.getAudioTracks()]);
   const chunks = [];
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6 } : undefined);
@@ -2198,319 +2292,14 @@ $('#impTakes').onchange = async e => {
     } catch (err) { console.error(err); warn = `Couldn't read ${f.name}.`; }
   }
   $('#impMsg').textContent = `Imported ${n} take${n === 1 ? '' : 's'}. ${warn}`;
-  renderScoreboard(); if (!P.running) draw(P.offset, $('#cv'));
+  saveDubSoon(); renderScoreboard(); renderPlayerVols(); if (!P.running) draw(P.offset, $('#cv'));
 };
 
-window.addEventListener('beforeunload', e => { if (S.inGame && (S.isHost || S.pack?.lines.some(l => l.take))) { e.preventDefault(); e.returnValue = ''; } });
-
-/* ================================================================
-   PACK MAKER: turn any video into a pack.
-   Lines are marked on a timeline; building makes a still + the original voice for each line,
-   and a music track (the video's own sound, turned down while lines are spoken).
-   ================================================================ */
-const MK = { file: null, url: '', audio: null, peaks: null, pkScale: 1, pps: 100, chars: [], lines: [], sel: null, editing: null,
-  title: '', duck: 0.15, view: 20, drag: null, frozen: null, playUntil: null, raf: 0, key: '', lastChar: '' };
-const mkV = () => $('#mkVid');
-const fmtMs = t => `${Math.floor((t || 0) / 60)}:${((t || 0) % 60).toFixed(1).padStart(4, '0')}`;
-const mkColor = name => COLORS[Math.max(0, MK.chars.indexOf(name)) % COLORS.length];
-function mkSave() {
-  store.set(MK.key, JSON.stringify({ chars: MK.chars, title: MK.title, duck: MK.duck,
-    lines: MK.lines.map(({ id, char, start, end, caption }) => ({ id, char, start, end, caption })) }));
-}
-function peaksOf(buf, pps) {                     // loudest point per 1/100 s, for drawing the timeline
-  const n = Math.ceil(buf.duration * pps), out = new Float32Array(n), step = buf.sampleRate / pps;
-  for (let c = 0; c < buf.numberOfChannels; c++) {
-    const d = buf.getChannelData(c);
-    for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.floor(i * step), e = Math.min(d.length, Math.floor((i + 1) * step)); j < e; j += 4) m = Math.max(m, Math.abs(d[j])); out[i] = Math.max(out[i], m); }
-  }
-  return out;
-}
-async function mkLoad(file) {
-  const v = mkV(), msg = $('#mkLoadMsg');
-  msg.textContent = 'Opening the video…';
-  if (MK.url) URL.revokeObjectURL(MK.url);
-  const url = URL.createObjectURL(file);
-  v.src = url;
-  const ok = await new Promise(res => { v.onloadedmetadata = () => res(true); v.onerror = () => res(false); setTimeout(() => res(v.readyState >= 1), 15000); });
-  if (!ok) { msg.textContent = 'This browser can\'t play that video. Try an MP4 or WebM file.'; URL.revokeObjectURL(url); return; }
-  msg.textContent = 'Reading the sound…';
-  let audio = null;
-  try { audio = await decode(file); } catch { toast('Couldn\'t read this video\'s sound, so the pack won\'t have original voices or music.', 8000); }
-  Object.assign(MK, { file, url, audio, peaks: audio ? peaksOf(audio, MK.pps) : null, key: 'dubbooth-maker:' + file.name + ':' + file.size, sel: null, editing: null, playUntil: null });
-  if (MK.peaks) { let m = 0; for (const x of MK.peaks) m = Math.max(m, x); MK.pkScale = m ? 1 / m : 1; }
-  let saved = null; try { saved = JSON.parse(store.get(MK.key) || 'null'); } catch {}
-  Object.assign(MK, { chars: saved?.chars || [], lines: saved?.lines || [], title: saved?.title || file.name.replace(/\.[^.]+$/, '').slice(0, 60), duck: saved?.duck ?? 0.15 });
-  if (saved?.lines?.length) toast(`Picked up where you left off: ${saved.lines.length} line${saved.lines.length > 1 ? 's' : ''}.`);
-  msg.textContent = 'MP4 or WebM work best.';
-  renderMaker();
-}
-function renderMaker() {
-  $('#mkStart').hidden = !!MK.file; $('#mkWork').hidden = !MK.file;
-  if (!MK.file) return;
-  $('#mkTitle').value = MK.title;
-  $('#mkDuck').value = Math.round(MK.duck * 100); $('#mkDuckTxt').textContent = Math.round(MK.duck * 100) + '%';
-  mkRenderChars(); mkRenderLines(); mkRenderEditor(); mkLoop();
-}
-function mkView() {                               // which part of the video the timeline shows
-  if (MK.frozen) return MK.frozen;
-  const v = mkV(), dur = v.duration || 0, span = MK.view && MK.view < dur ? MK.view : dur;
-  const t0 = span < dur ? clamp(v.currentTime - span / 2, 0, dur - span) : 0;
-  return { t0, span: span || 1, dur };
-}
-function mkDraw() {
-  const cv = $('#mkTl'), g = cv.getContext('2d'), W = cv.width, H = cv.height, top = 30, { t0, span } = mkView(), x = t => (t - t0) / span * W;
-  g.fillStyle = '#0a080d'; g.fillRect(0, 0, W, H);
-  const step = span > 240 ? 30 : span > 90 ? 10 : span > 30 ? 5 : 1;
-  g.font = '20px "JetBrains Mono", monospace'; g.textBaseline = 'top';
-  for (let s = Math.ceil(t0 / step) * step; s <= t0 + span; s += step) { g.fillStyle = '#211c29'; g.fillRect(Math.round(x(s)), 0, 1, H); g.fillStyle = '#5a4f66'; g.fillText(fmt(s), x(s) + 4, 4); }
-  if (MK.peaks) {                                  // the sound, so you can see where people talk
-    const mid = (H + top) / 2, amp = (H - top - 6) / 2;
-    g.fillStyle = '#ff4fd8'; g.globalAlpha = 0.5;
-    for (let px = 0; px < W; px += 2) {
-      const a = Math.floor((t0 + px / W * span) * MK.pps), b = Math.max(a + 1, Math.floor((t0 + (px + 2) / W * span) * MK.pps));
-      let m = 0; for (let i = a; i < b && i < MK.peaks.length; i++) m = Math.max(m, MK.peaks[i]);
-      const h = Math.max(1, m * MK.pkScale * amp); g.fillRect(px, mid - h, 2, 2 * h);
-    }
-    g.globalAlpha = 1;
-  }
-  for (const l of MK.lines) {                      // marked lines, coloured by character
-    const c = mkColor(l.char), a = x(l.start), w = Math.max(3, x(l.end) - a);
-    g.fillStyle = c; g.globalAlpha = MK.editing === l ? 0.5 : 0.22; g.fillRect(a, top, w, H - top); g.globalAlpha = 1;
-    g.fillRect(a, top, w, 5); g.fillStyle = '#fff'; g.fillText(l.char, a + 5, top + 9);
-  }
-  if (MK.sel) { const a = x(MK.sel.start), b = x(MK.sel.end); g.fillStyle = 'rgba(255,181,71,.22)'; g.fillRect(a, 0, b - a, H); g.fillStyle = '#ffb547'; g.fillRect(a - 1, 0, 3, H); g.fillRect(b - 1, 0, 3, H); }
-  g.fillStyle = '#ff3d57'; g.fillRect(x(mkV().currentTime) - 1, 0, 3, H);
-}
-function mkLoop() {
-  cancelAnimationFrame(MK.raf);
-  const tick = () => {
-    if (S.screen !== 'maker' || !MK.file) return;
-    const v = mkV();
-    if (MK.playUntil != null && v.currentTime >= MK.playUntil) { v.pause(); MK.playUntil = null; }
-    $('#mkTime').textContent = `${fmtMs(v.currentTime)} / ${fmtMs(v.duration)}`;
-    $('#mkPlay').firstChild.textContent = v.paused ? '▶ Play' : '❚❚ Pause';
-    mkDraw();
-    MK.raf = requestAnimationFrame(tick);
-  };
-  tick();
-}
-function mkRenderChars() {
-  $('#mkChars').replaceChildren(...MK.chars.map(c => el('span', { class: 'chipx' }, el('i', { class: 'pdot', style: `background:${mkColor(c)}` }), c,
-    el('button', { title: 'Remove', onclick: () => mkDelChar(c) }, '✕'))), MK.chars.length ? '' : el('span', { class: 'meta' }, 'No characters yet. Add the people who talk in the clip.'));
-  const sel = $('#mkChar'), cur = MK.lastChar && MK.chars.includes(MK.lastChar) ? MK.lastChar : MK.chars[0];
-  sel.replaceChildren(...MK.chars.map(c => el('option', { value: c, selected: c === cur }, c)), el('option', { value: '__new', selected: !cur }, '＋ New character…'));
-}
-function mkAddChar(name) {
-  name = String(name || '').trim().replace(/["\\]/g, '').slice(0, 30);
-  if (!name) return null;
-  if (!MK.chars.includes(name)) MK.chars.push(name);
-  MK.lastChar = name; mkSave(); mkRenderChars();
-  return name;
-}
-function mkDelChar(c) {
-  const n = MK.lines.filter(l => l.char === c).length;
-  if (n) return toast(`${n} line${n > 1 ? 's use' : ' uses'} ${c}. Delete or change ${n > 1 ? 'those' : 'it'} first.`);
-  MK.chars = MK.chars.filter(x => x !== c); mkSave(); mkRenderChars();
-}
-function mkRenderLines() {
-  const sorted = [...MK.lines].sort((a, b) => a.start - b.start);
-  $('#mkLinesHead').textContent = `Lines · ${sorted.length}`;
-  $('#mkLines').replaceChildren(...sorted.map(l => el('li', { class: MK.editing === l ? 'sel' : '', onclick: () => mkEdit(l) },
-    el('i', { class: 'pdot', style: `background:${mkColor(l.char)}` }),
-    el('span', { class: 'time' }, fmtMs(l.start)),
-    el('span', { class: 'tx' }, el('b', {}, l.char + ': '), l.caption || '…'),
-    el('button', { title: 'Play this line', onclick: e => { e.stopPropagation(); mkPlayRange(l.start, l.end); } }, '▶'),
-    el('button', { title: 'Delete', onclick: e => { e.stopPropagation(); mkDelLine(l); } }, '✕'))),
-    sorted.length ? '' : el('li', { class: 'meta', style: 'cursor:default' }, 'No lines yet. Drag over the timeline to mark the first one.'));
-}
-function mkRenderEditor() {
-  const s = MK.sel;
-  $('#mkEdTitle').textContent = MK.editing ? 'Edit line' : 'New line';
-  $('#mkAdd').firstChild.textContent = MK.editing ? '✓ Save line' : '＋ Add line';
-  $('#mkCancel').hidden = !MK.editing;
-  $('#mkSelTxt').textContent = s ? `${fmtMs(s.start)} → ${fmtMs(s.end)}  (${(s.end - s.start).toFixed(1)}s)` : 'Drag over the timeline (or use Start/End) to mark when the line is said.';
-}
-function mkEdit(l) {
-  MK.editing = l; MK.sel = { start: l.start, end: l.end }; MK.lastChar = l.char;
-  $('#mkCap').value = l.caption; mkV().currentTime = l.start;
-  mkRenderChars(); mkRenderLines(); mkRenderEditor();
-}
-function mkCancel() { MK.editing = null; MK.sel = null; $('#mkCap').value = ''; mkRenderLines(); mkRenderEditor(); }
-function mkAddLine() {
-  const s = MK.sel; let ch = $('#mkChar').value;
-  if (!s || s.end - s.start < 0.2) return toast('First mark when the line is said: drag over the timeline.');
-  if (!ch || ch === '__new') { ch = mkAddChar(prompt('Who says this line?')); if (!ch) return; }
-  const caption = $('#mkCap').value.trim().replace(/[\r\n]+/g, ' ');
-  if (MK.editing) Object.assign(MK.editing, { char: ch, start: s.start, end: s.end, caption });
-  else MK.lines.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), char: ch, start: s.start, end: s.end, caption });
-  MK.lastChar = ch; MK.editing = null; MK.sel = null; $('#mkCap').value = '';
-  mkSave(); mkRenderChars(); mkRenderLines(); mkRenderEditor();
-}
-function mkDelLine(l) { MK.lines = MK.lines.filter(x => x !== l); if (MK.editing === l) mkCancel(); mkSave(); mkRenderLines(); }
-function mkPlayRange(a, b) { const v = mkV(); v.currentTime = a; MK.playUntil = b; v.play().catch(() => {}); }
-function mkMark(which) {
-  const v = mkV(), t = v.currentTime, dur = v.duration || 0, s = MK.sel;
-  if (which === 's') MK.sel = { start: t, end: s && s.end > t + 0.2 ? s.end : Math.min(dur, t + 2) };
-  else MK.sel = { start: s && s.start < t - 0.2 ? s.start : Math.max(0, t - 2), end: t };
-  mkRenderEditor();
-}
-function mkKey(e) {
-  const v = mkV(), k = e.key;
-  if (k === ' ') { e.preventDefault(); if (v.paused) { MK.playUntil = null; v.play().catch(() => {}); } else v.pause(); }
-  else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); v.currentTime = clamp(v.currentTime + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 0.1 : 1), 0, v.duration || 0); }
-  else if (k === 'i' || k === 'I') mkMark('s');
-  else if (k === 'o' || k === 'O') mkMark('e');
-  else if ((k === 'p' || k === 'P') && MK.sel) mkPlayRange(MK.sel.start, MK.sel.end);
-  else if (k === 'Enter') mkAddLine();
-  else if (k === 'Escape') mkCancel();
-}
-// timeline: click = jump there (or edit the line you clicked), drag = mark a line
-{
-  const tl = $('#mkTl');
-  const tAt = e => { const r = tl.getBoundingClientRect(), { t0, span, dur } = mkView(); return clamp(t0 + (e.clientX - r.left) / r.width * span, 0, dur); };
-  tl.onpointerdown = e => { if (!MK.file) return; tl.setPointerCapture(e.pointerId); MK.frozen = mkView(); MK.drag = { a: tAt(e), x: e.clientX, moved: false }; };
-  tl.onpointermove = e => {
-    if (!MK.drag) return;
-    if (Math.abs(e.clientX - MK.drag.x) > 4) MK.drag.moved = true;
-    if (MK.drag.moved) { const b = tAt(e); MK.sel = { start: Math.min(MK.drag.a, b), end: Math.max(MK.drag.a, b) }; mkRenderEditor(); }
-  };
-  tl.onpointerup = e => {
-    if (!MK.drag) return;
-    const d = MK.drag; MK.drag = null;
-    if (!d.moved) {
-      const t = tAt(e), r = tl.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * tl.height;
-      const hit = y > 30 && MK.lines.find(l => t >= l.start && t <= l.end);
-      if (hit) mkEdit(hit); else mkV().currentTime = t;
-    } else $('#mkCap').focus();
-    MK.frozen = null;
-  };
-}
-$('#mkOpen').onclick = () => go('maker');
-$('#mkBack').onclick = () => go('home');
-$('#mkVidIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) mkLoad(f); };
-{ const d = $('#mkDrop');
-  ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('over'); }));
-  d.addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => /^video\//.test(f.type) || /\.(mp4|webm|mov|mkv|m4v)$/i.test(f.name)); if (f) mkLoad(f); else toast('Drop a video file (MP4 or WebM).'); });
-}
-$('#mkPlay').onclick = () => { const v = mkV(); if (v.paused) { MK.playUntil = null; v.play().catch(() => {}); } else v.pause(); };
-$('#mkBk').onclick = () => { const v = mkV(); v.currentTime = Math.max(0, v.currentTime - 1); };
-$('#mkFw').onclick = () => { const v = mkV(); v.currentTime = Math.min(v.duration || 0, v.currentTime + 1); };
-$('#mkSetS').onclick = () => mkMark('s');
-$('#mkSetE').onclick = () => mkMark('e');
-$('#mkPlaySel').onclick = () => MK.sel && mkPlayRange(MK.sel.start, MK.sel.end);
-$('#mkZoom').onchange = e => { MK.view = +e.target.value; };
-$('#mkAdd').onclick = mkAddLine;
-$('#mkCancel').onclick = mkCancel;
-$('#mkCap').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); mkAddLine(); } else if (e.key === 'Escape') mkCancel(); };
-$('#mkChar').onchange = e => { if (e.target.value === '__new') { const n = mkAddChar(prompt('Character name?')); if (!n) mkRenderChars(); } else MK.lastChar = e.target.value; };
-$('#mkAddChar').onclick = () => { if (mkAddChar($('#mkNewChar').value)) $('#mkNewChar').value = ''; };
-$('#mkNewChar').onkeydown = e => { if (e.key === 'Enter') $('#mkAddChar').click(); };
-$('#mkTitle').oninput = e => { MK.title = e.target.value; mkSave(); };
-$('#mkDuck').oninput = e => { MK.duck = e.target.value / 100; $('#mkDuckTxt').textContent = e.target.value + '%'; mkSave(); };
-
-/* ---- building the pack ---- */
-function wavEncodeAll(buf) {                     // 16-bit WAV, all channels
-  const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate, ab = new ArrayBuffer(44 + n * ch * 2), v = new DataView(ab);
-  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, 'RIFF'); v.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
-  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true);
-  v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * ch * 2, true);
-  const data = [...Array(ch)].map((_, c) => buf.getChannelData(c));
-  for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) v.setInt16(o, clamp(data[c][i], -1, 1) * 0x7fff, true);
-  return new Blob([ab], { type: 'audio/wav' });
-}
-async function mkBacking(a, lines, duck) {       // the video's sound with the voices turned down while lines are spoken
-  const sr = 32000, f = 0.06, oc = new OfflineAudioContext(Math.min(2, a.numberOfChannels), Math.ceil(a.duration * sr), sr);
-  const s = oc.createBufferSource(), g = oc.createGain(); s.buffer = a; s.connect(g).connect(oc.destination);
-  const ranges = [];                               // merge overlapping lines first
-  for (const l of [...lines].sort((x, y) => x.start - y.start)) {
-    const last = ranges.at(-1);
-    if (last && l.start - f * 2 <= last.end) last.end = Math.max(last.end, l.end); else ranges.push({ start: l.start, end: l.end });
-  }
-  g.gain.setValueAtTime(1, 0);
-  for (const r of ranges) {
-    g.gain.setValueAtTime(1, Math.max(0, r.start - f)); g.gain.linearRampToValueAtTime(duck, r.start);
-    g.gain.setValueAtTime(duck, r.end); g.gain.linearRampToValueAtTime(1, r.end + f);
-  }
-  s.start();
-  return wavEncodeAll(await oc.startRendering());
-}
-const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-async function crc32(blob) {
-  let c = 0xffffffff; const r = blob.stream().getReader();
-  for (;;) { const { done, value } = await r.read(); if (done) break; for (let i = 0; i < value.length; i++) c = CRC_T[(c ^ value[i]) & 255] ^ (c >>> 8); }
-  return (c ^ 0xffffffff) >>> 0;
-}
-async function makeZip(entries) {                // [[name, blob]] -> zip (stored: video and sound don't shrink anyway, and the video is never copied)
-  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
-  for (const [name, blob] of entries) {
-    const nb = enc.encode(name), crc = await crc32(blob), size = blob.size, h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
-    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true);
-    h.setUint32(14, crc, true); h.setUint32(18, size, true); h.setUint32(22, size, true); h.setUint16(26, nb.length, true);
-    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 0x21, true);
-    c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
-    parts.push(h.buffer, nb, blob); central.push(c.buffer, nb);
-    off += 30 + nb.length + size;
-  }
-  const cdSize = central.reduce((n, p) => n + p.byteLength, 0), e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, entries.length, true); e.setUint16(10, entries.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
-  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
-}
-let mkBusy = false;
-async function mkBuild() {
-  if (mkBusy) return null;
-  if (!MK.lines.length) { toast('Add at least one line first.'); return null; }
-  mkBusy = true; $('#mkPlayNow').disabled = $('#mkDownload').disabled = true;
-  const msg = $('#mkMsg');
-  try {
-    const title = ($('#mkTitle').value.trim() || 'My pack').replace(/["\\]/g, '').slice(0, 60);
-    const dir = title.replace(/[\/:*?<>|]/g, '').trim() || 'My pack';
-    const lines = [...MK.lines].sort((a, b) => a.start - b.start), files = [];
-    const ids = lines.map((l, i) => `${String(i + 1).padStart(3, '0')}_${l.char.replace(/[^\w\- ]/g, '').trim().replace(/\s+/g, '_') || 'line'}`);
-    const v = mkV(); v.pause();                   // a still picture from the moment each line starts
-    const cv = document.createElement('canvas'), k = Math.min(1, 640 / (v.videoWidth || 640));
-    cv.width = Math.round((v.videoWidth || 640) * k); cv.height = Math.round((v.videoHeight || 360) * k);
-    const g = cv.getContext('2d');
-    for (let i = 0; i < lines.length; i++) {
-      msg.textContent = `Taking pictures… ${i + 1}/${lines.length}`;
-      await withTimeout(new Promise(res => { v.addEventListener('seeked', res, { once: true }); v.currentTime = Math.min(lines[i].start + 0.15, lines[i].end); }), 4000);
-      g.drawImage(v, 0, 0, cv.width, cv.height);
-      files.push([`${ids[i]}.jpg`, await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82))]);
-    }
-    if (MK.audio) {                                // each line's original voice + the music track
-      msg.textContent = 'Cutting the sound…';
-      const a = MK.audio, sr = a.sampleRate;
-      lines.forEach((l, i) => {
-        const s0 = Math.floor(l.start * sr), s1 = Math.min(a.length, Math.ceil(l.end * sr)), mono = new Float32Array(Math.max(1, s1 - s0));
-        for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let j = 0; j < mono.length; j++) mono[j] += (d[s0 + j] || 0) / a.numberOfChannels; }
-        files.push([`${ids[i]}.wav`, wavEncode(mkBuf(mono, sr))]);
-      });
-      msg.textContent = 'Making the music track…';
-      files.push(['_backing_track.wav', await mkBacking(a, lines, MK.duck)]);
-    }
-    lines.forEach((l, i) => files.push([`${ids[i]}.ini`, new Blob([`[data]\n\ncaption=${JSON.stringify(l.caption || '…')}\nimage="${ids[i]}.jpg"\ndub_timestamps=[${l.start.toFixed(3)}]\ndub_characters=[${JSON.stringify(l.char)}]\n`])]));
-    files.push(['_pack_info.ini', new Blob([`[data]\n\ntitle=${JSON.stringify(title)}\nicon="${ids[0]}.jpg"\nauthors=[${JSON.stringify(myName() || 'Pack Maker')}]\n`])]);
-    const ext = (MK.file.name.match(/\.([a-z0-9]+)$/i)?.[1] || 'mp4').toLowerCase();
-    files.push([`dub_video.${ext}`, MK.file]);
-    msg.textContent = 'Packing the zip…';
-    const zip = await makeZip(files.map(([n, b]) => [`${dir}/${n}`, b]));
-    msg.textContent = `Done: ${lines.length} line${lines.length > 1 ? 's' : ''}, ${(zip.size / 1e6).toFixed(1)} MB.`;
-    return { zip, name: `${slug(title)}.zip` };
-  } catch (e) { console.error(e); msg.textContent = 'Something went wrong while building: ' + e.message; return null; }
-  finally { mkBusy = false; $('#mkPlayNow').disabled = $('#mkDownload').disabled = false; }
-}
-$('#mkDownload').onclick = async () => { const r = await mkBuild(); if (r) { download(r.zip, r.name); toast('Send this zip to your friends so they can join with the same pack.', 6000); } };
-$('#mkPlayNow').onclick = async () => {
-  if (!myName()) { go('home'); needName(); return; }
-  const r = await mkBuild(); if (!r) return;
-  const added = await loadZip(new File([r.zip], r.name));
-  if (!added.length) return toast('The pack didn\'t load. Tell me what you see in the console (F12).');
-  added[0].madeZip = r;
-  hostPack(added[0]);
-};
-
-go('home');
+window.addEventListener('beforeunload', e => { if (!S.leaving && S.inGame && (S.isHost || S.pack?.lines.some(l => l.take))) { e.preventDefault(); e.returnValue = ''; } });
 </script>
+<script src="maker.js"></script>
+<script src="library.js"></script>
+<script src="takes.js"></script>
+<script>go('home');</script>
 </body>
 </html>
