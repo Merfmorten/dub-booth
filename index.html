@@ -6,11 +6,10 @@
 <title>Dub Booth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=28.12">
+<link rel="stylesheet" href="style.css?v=28.12b">
 </head>
 <body>
 <nav class="rail" aria-label="Main">
-  <svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><rect x="3" y="11" width="50" height="38" rx="10" fill="#ffd23f"/><rect x="9" y="17" width="30" height="26" rx="6" fill="#0c2a33"/><path d="M19 4l9 8 9-8" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M14 31q10 12 20 0z" fill="#ff7a66"/><circle cx="19" cy="25" r="2.5" fill="#fff"/><circle cx="29" cy="25" r="2.5" fill="#fff"/><circle cx="46" cy="23" r="3" fill="#0c2a33"/><circle cx="46" cy="33" r="3" fill="#0c2a33"/></svg>
   <button id="navPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Play</button>
   <button id="mkOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/></svg>Editor</button>
   <button id="navMic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Mic</button>
@@ -18,7 +17,7 @@
   <button data-help><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01"/></svg>Help</button>
 </nav>
 <header class="top">
-  <div class="brand"><span>Dub Booth</span><span class="ver" title="Version of the site you have open">v28.12</span><span class="onair" id="onair">On air</span></div>
+  <div class="brand"><span>Dub Booth</span><span class="ver" title="Version of the site you have open">v28.12b</span><span class="onair" id="onair">On air</span></div>
   <div class="steps" id="steps">
     <button data-phase="lobby">Lobby</button><button data-phase="record">Booth</button><button data-phase="premiere">Premiere</button>
   </div>
@@ -34,22 +33,6 @@
       <p class="sub" id="heroSub">Load a pack or any video, share the roles with your friends, and record it line by line. Then watch the dub together.</p>
       <div class="field" style="margin:0"><label for="myName">Your name</label><input type="text" id="myName" maxlength="20" placeholder="What your friends call you"></div>
     </div>
-    <svg viewBox="0 0 640 400" role="img" aria-label="Two cartoon characters on a television being dubbed into a microphone">
-      <defs><linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ffd98a"/></linearGradient><clipPath id="hTv"><rect x="118" y="84" width="330" height="236" rx="26"/></clipPath></defs>
-      <circle cx="330" cy="230" r="230" fill="#239aa0"/><path d="M-1600 352h3000v80h-3000z" fill="#125a62"/>
-      <path d="M216 54L168 6M300 54l54-50" stroke="#0a222a" stroke-width="8" stroke-linecap="round"/><circle cx="168" cy="6" r="8" fill="#ffd23f"/><circle cx="354" cy="4" r="8" fill="#ffd23f"/>
-      <path d="M130 352l-16 30M470 352l16 30" stroke="#0a222a" stroke-width="16" stroke-linecap="round"/>
-      <rect x="84" y="52" width="444" height="304" rx="42" fill="#0a222a"/><rect x="84" y="44" width="444" height="300" rx="42" fill="#ffd23f"/><path d="M84 300v2q0 42 42 42h360q42 0 42-42v-2q0 30-42 30H126q-42 0-42-30z" fill="#dba714"/>
-      <rect x="106" y="72" width="354" height="260" rx="34" fill="#0a222a"/>
-      <g clip-path="url(#hTv)"><path d="M118 84h330v236H118z" fill="url(#hSky)"/><circle cx="380" cy="140" r="30" fill="#fff3cf"/>
-        <path d="M118 236q60-60 130-20t200-30v140H118z" fill="#e2725b"/><path d="M118 276q90-40 180-10t150-10v70H118z" fill="#9c3f4e"/>
-        <g><path d="M150 330q-4-92 52-92t54 92z" fill="#2b6fb5"/><path d="M228 246q28 20 28 84h-26q8-46-2-84z" fill="#1d5390"/><ellipse cx="202" cy="196" rx="44" ry="48" fill="#8fe0c0"/><path d="M226 156q34 40-4 86 40-18 24-60-6-18-20-26z" fill="#62bf9b"/><circle cx="188" cy="186" r="12" fill="#fff"/><circle cx="218" cy="186" r="12" fill="#fff"/><circle cx="192" cy="188" r="5" fill="#10222a"/><circle cx="222" cy="188" r="5" fill="#10222a"/><path d="M182 210q22 34 42 0z" fill="#7d2235"/><path d="M190 222q12 12 26 0-12-8-26 0z" fill="#ff8f8f"/><path d="M174 156l-14-26M206 148l4-30" stroke="#62bf9b" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="130" r="7" fill="#ffd23f"/><circle cx="210" cy="118" r="7" fill="#ffd23f"/></g>
-        <g><path d="M304 330q0-74 54-74t56 74z" fill="#5b2f82"/><rect x="316" y="172" width="84" height="88" rx="24" fill="#ffc39a"/><path d="M380 172q20 0 20 24v40q0 24-20 24 10-44 0-88z" fill="#ea9f73"/><path d="M308 190q-2-46 50-46t50 46q-30-22-100 0z" fill="#3c2030"/><circle cx="342" cy="208" r="6" fill="#10222a"/><circle cx="374" cy="208" r="6" fill="#10222a"/><path d="M332 196l16 4M384 196l-16 4" stroke="#3c2030" stroke-width="5" stroke-linecap="round"/><path d="M346 238q12-9 24 0" stroke="#7d2235" stroke-width="5" fill="none" stroke-linecap="round"/></g>
-        <path d="M118 84h110L118 230z" fill="#fff" opacity=".12"/></g>
-      <circle cx="494" cy="122" r="20" fill="#0a222a"/><path d="M494 122l10-12" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><circle cx="494" cy="180" r="20" fill="#0a222a"/><path d="M494 180l-12-8" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><path d="M478 230h32M478 246h32M478 262h32M478 278h32" stroke="#b58d0c" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="560" cy="384" rx="66" ry="11" fill="#0a222a"/><path d="M560 380V270" stroke="#c7dde0" stroke-width="12"/><path d="M564 380V270" stroke="#8fb0b5" stroke-width="4"/>
-      <path d="M518 236q0 54 42 54t42-54" fill="none" stroke="#c7dde0" stroke-width="9" stroke-linecap="round"/><rect x="528" y="140" width="64" height="124" rx="32" fill="#e8462f"/><path d="M574 146q18 8 18 34v50q0 26-18 32 8-58 0-116z" fill="#b02d1c"/><path d="M528 196h64M528 212h64" stroke="#8a1f12" stroke-width="5"/><path d="M542 164q4-10 14-12" stroke="#ffb3a6" stroke-width="6" stroke-linecap="round" fill="none"/>
-    </svg>
   </div>
   <div class="two">
     <div class="panel" id="hostPanel">
@@ -341,7 +324,7 @@
 <script src="jszip.min.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="ogv.js"></script>
-<script src="convert.js?v=28.12"></script>
+<script src="convert.js?v=28.12b"></script>
 <script>
 'use strict';
 /* ================================================================
@@ -1170,7 +1153,7 @@ function renderLobby() {
         const inp = el('input', { type: 'text', readonly: true, value: inviteLink(), onclick: e => e.target.select() });
         ib.append(el('div', { class: 'invite' }, inp, el('button', { class: 'primary', onclick: async () => {
           try { await navigator.clipboard.writeText(inviteLink()); toast('Invite link copied! Paste it in Discord.'); } catch { inp.select(); document.execCommand('copy'); toast('Copied!'); }
-        } }, 'Copy')), el('p', { class: 'meta' }, 'Code: ', el('b', { style: 'font-family:var(--mono);color:var(--amber)' }, NET.code), '. Keep this tab open, because your browser is the game server.'));
+        } }, 'Copy')), el('p', { class: 'meta' }, 'Code: ', el('b', { style: 'font-family:var(--mono);color:var(--hot)' }, NET.code), '. Keep this tab open, because your browser is the game server.'));
       }
     } else if (NET.status === 'error') {
       ib.append(el('p', { class: 'note', style: 'margin-top:0' }, 'Couldn\'t reach the matchmaking server, so friends can\'t join right now. You can still play solo.'),
@@ -1426,7 +1409,7 @@ function matchPct(line) {                     // same measure the judges use: le
 }
 // Live mic while recording: a smooth glowing ribbon that grows behind the playhead.
 function drawLiveWave(g, x, pps, mid, H) {
-  g.fillStyle = 'rgba(127,220,255,.07)'; g.fillRect(0, 0, x, H);              // the part you've already recorded
+  g.fillStyle = 'rgba(255,92,103,.08)'; g.fillRect(0, 0, x, H);              // the part you've already recorded
   if (recLive.length > 1) {
     let pk = 0.15; for (const r of recLive) pk = Math.max(pk, r.a);           // floor keeps quiet rooms from looking huge
     const k = mid * 0.9 / pk;
@@ -1439,17 +1422,17 @@ function drawLiveWave(g, x, pps, mid, H) {
       const [xl, al] = pts.at(-1); g.lineTo(xl, mid - sign * al);
     };
     const grad = g.createLinearGradient(0, mid - mid * 0.9, 0, mid + mid * 0.9);
-    grad.addColorStop(0, '#b8f4ff'); grad.addColorStop(0.5, '#7fdcff'); grad.addColorStop(1, '#b8f4ff');
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.5, '#f5e6e6'); grad.addColorStop(1, '#ffffff');
     g.beginPath(); g.moveTo(pts[0][0], mid);
     edge(1); pts.reverse(); g.lineTo(pts[0][0], mid + pts[0][1]); edge(-1); g.closePath();   // top edge, then back along the bottom
-    g.save(); g.shadowColor = '#7fdcff'; g.shadowBlur = 14; g.globalAlpha = 0.9; g.fillStyle = grad; g.fill(); g.restore();
+    g.save(); g.shadowColor = '#f5e6e6'; g.shadowBlur = 14; g.globalAlpha = 0.9; g.fillStyle = grad; g.fill(); g.restore();
   }
   g.save(); g.shadowColor = '#ff6a55'; g.shadowBlur = 10; g.fillStyle = '#ff6a55';   // playhead
   g.fillRect(x - 1, 0, 2, H); g.beginPath(); g.arc(x, 6, 5, 0, Math.PI * 2); g.fill(); g.restore();
 }
 function drawWave(line, elapsed = null) {
   const cv = $('#wave'), g = cv.getContext('2d'), W = cv.width, H = cv.height, mid = H / 2 - 8;
-  g.fillStyle = '#071b21'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#080506'; g.fillRect(0, 0, W, H);
   if (!line?.refBuf) {
     $('#winLabel').textContent = line?.audio ? 'Loading…' : 'This line has no original voice'; $('#winTime').textContent = '';
     if (line?.audio) refBuf(line).then(() => curLine() === line && recState === 'idle' && line.refBuf && drawWave(line)).catch(() => {});
@@ -1462,11 +1445,11 @@ function drawWave(line, elapsed = null) {
   const pps = W / span;
   // seconds grid + the record window (everything after it is greyed out)
   g.font = '18px Figtree, sans-serif'; g.textBaseline = 'bottom';
-  for (let s = 0; s <= span; s++) { g.fillStyle = '#174450'; g.fillRect(Math.round(s * pps), 0, 1, H); g.fillStyle = '#7fa9b1'; g.fillText(s + 's', s * pps + 4, H - 2); }
-  g.fillStyle = '#1c4b58'; g.fillRect(0, mid, W, 1);
+  for (let s = 0; s <= span; s++) { g.fillStyle = '#33202a'; g.fillRect(Math.round(s * pps), 0, 1, H); g.fillStyle = '#a98d91'; g.fillText(s + 's', s * pps + 4, H - 2); }
+  g.fillStyle = '#2f1e22'; g.fillRect(0, mid, W, 1);
   g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(win * pps, 0, W, H);
-  waveBars(g, line._mono, sr, 0, pps, mid, '#ffd23f', elapsed == null ? 0.55 : 0.3);   // dimmed while recording so your voice stands out
-  if (take) waveBars(g, take.getChannelData(0), take.sampleRate, line._lead + (line.take.nudge || 0) / 1000, pps, mid, '#7fdcff', 0.75);   // lined up with the original's first word
+  waveBars(g, line._mono, sr, 0, pps, mid, '#ff4655', elapsed == null ? 0.55 : 0.3);   // dimmed while recording so your voice stands out
+  if (take) waveBars(g, take.getChannelData(0), take.sampleRate, line._lead + (line.take.nudge || 0) / 1000, pps, mid, '#f5e6e6', 0.75);   // lined up with the original's first word
   if (elapsed != null) drawLiveWave(g, elapsed * pps, pps, mid, H);
   else {
     const pct = matchPct(line);
@@ -1921,7 +1904,7 @@ let showToken = 0;
 function drawLoading(canvas, text) {
   const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
   g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#f3fbfa'; g.font = `600 ${Math.round(W / 34)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#fbf3f3'; g.font = `600 ${Math.round(W / 34)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, W / 2, H / 2);
 }
 async function startShow(offset = 0, opts = {}) {
@@ -2161,10 +2144,10 @@ $('#impTakes').onchange = async e => {
 
 window.addEventListener('beforeunload', e => { if (!S.leaving && S.inGame && (S.isHost || S.pack?.lines.some(l => l.take))) { e.preventDefault(); e.returnValue = ''; } });
 </script>
-<script src="files.js?v=28.12"></script>
-<script src="maker.js?v=28.12"></script>
-<script src="library.js?v=28.12"></script>
-<script src="takes.js?v=28.12"></script>
+<script src="files.js?v=28.12b"></script>
+<script src="maker.js?v=28.12b"></script>
+<script src="library.js?v=28.12b"></script>
+<script src="takes.js?v=28.12b"></script>
 <script>go('home');</script>
 </body>
 </html>

@@ -230,16 +230,16 @@ function sizeCanvas(cv) {
 }
 function mkDraw() {
   const { g, W, H } = sizeCanvas($('#mkTl')), { t0, span } = mkView(), x = t => (t - t0) / span * W;
-  g.fillStyle = '#071b21'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#0d2f38'; g.fillRect(0, 0, W, TL_TOP);
+  g.fillStyle = '#080506'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1a1013'; g.fillRect(0, 0, W, TL_TOP);
   const step = [0.5, 1, 2, 5, 10, 30, 60, 300, 900].find(s => s / span * W > 60) || 1800;
   g.font = '11px Figtree, sans-serif'; g.textBaseline = 'top';
-  for (let s = Math.ceil(t0 / step) * step; s <= t0 + span; s += step) { g.fillStyle = '#1c4b58'; g.fillRect(Math.round(x(s)), 0, 1, H); g.fillStyle = '#a5c9ce'; g.fillText(step < 1 ? fmtMs(s) : fmt(s), x(s) + 4, 7); }
+  for (let s = Math.ceil(t0 / step) * step; s <= t0 + span; s += step) { g.fillStyle = '#2f1e22'; g.fillRect(Math.round(x(s)), 0, 1, H); g.fillStyle = '#c2a9ac'; g.fillText(step < 1 ? fmtMs(s) : fmt(s), x(s) + 4, 7); }
   const TOP = TL_TOP + FILM_H;
   mkDrawFilm(g, W, x, t0, span);
   if (MK.peaks) {                                  // the sound, so you can see where people talk
     const mid = (H + TOP) / 2, amp = (H - TOP - 6) / 2;
-    g.fillStyle = '#ffd23f'; g.globalAlpha = 0.5;
+    g.fillStyle = '#a8323d'; g.globalAlpha = 0.5;
     for (let px = 0; px < W; px++) {
       const a = Math.floor((t0 + px / W * span) * MK.pps), b = Math.max(a + 1, Math.floor((t0 + (px + 1) / W * span) * MK.pps));
       let m = 0; for (let i = a; i < b && i < MK.peaks.length; i++) m = Math.max(m, MK.peaks[i]);
@@ -257,21 +257,21 @@ function mkDraw() {
   }
   if (MK.sel && !MK.editing) { const a = x(MK.sel.start), b = x(MK.sel.end); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(a, TL_TOP, b - a, H); g.fillStyle = '#ffffff'; g.fillRect(a - 1, TL_TOP, 3, H); g.fillRect(b - 1, TL_TOP, 3, H); }
   if (MK.cut) {                                    // the parts that won't be in the pack
-    g.fillStyle = 'rgba(4,16,20,.82)'; const a = clamp(x(MK.cut.a), 0, W), b = clamp(x(MK.cut.b), 0, W);
+    g.fillStyle = 'rgba(6,3,4,.82)'; const a = clamp(x(MK.cut.a), 0, W), b = clamp(x(MK.cut.b), 0, W);
     g.fillRect(0, TL_TOP, a, H); g.fillRect(b, TL_TOP, W - b, H); g.fillStyle = '#fff'; g.fillRect(a - 1, TL_TOP, 2, H); g.fillRect(b - 1, TL_TOP, 2, H);
   }
   if (MK.snapAt != null) { g.fillStyle = '#6fe8ae'; g.fillRect(x(MK.snapAt), 0, 1, H); }
-  const px = x(mkV().currentTime); g.fillStyle = '#ff6a55'; g.fillRect(px - 1, 0, 2, H);
+  const px = x(mkV().currentTime); g.fillStyle = '#ffffff'; g.fillRect(px - 1, 0, 2, H);
   g.beginPath(); g.moveTo(px - 6, 0); g.lineTo(px + 6, 0); g.lineTo(px, 9); g.fill();
   mkDrawMini(t0, span);
 }
 function mkDrawMini(t0, span) {                    // the whole video in one strip, with the visible part framed
   const { g, W, H } = sizeCanvas($('#mkMini')), d = mkDur() || 1, x = t => t / d * W;
-  g.fillStyle = '#071b21'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#080506'; g.fillRect(0, 0, W, H);
   for (const l of MK.lines) { g.fillStyle = mkColor(l.char); g.fillRect(x(l.start), 5, Math.max(1, x(l.end) - x(l.start)), H - 10); }
   g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x(t0), 0, x(span), H);
-  g.strokeStyle = '#a5c9ce'; g.lineWidth = 1; g.strokeRect(x(t0) + 0.5, 0.5, Math.max(2, x(span) - 1), H - 1);
-  g.fillStyle = '#ff6a55'; g.fillRect(x(mkV().currentTime) - 1, 0, 2, H);
+  g.strokeStyle = '#c2a9ac'; g.lineWidth = 1; g.strokeRect(x(t0) + 0.5, 0.5, Math.max(2, x(span) - 1), H - 1);
+  g.fillStyle = '#ffffff'; g.fillRect(x(mkV().currentTime) - 1, 0, 2, H);
 }
 function mkLoop() {
   cancelAnimationFrame(MK.raf);

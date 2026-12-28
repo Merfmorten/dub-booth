@@ -34,11 +34,11 @@ function openTrim() {
 }
 function drawTrim() {
   const { g, W, H } = sizeCanvas($('#trimCv')), { src, a, b } = TRIM, x = t => t / src.duration * W, d = src.getChannelData(0), mid = H / 2;
-  g.fillStyle = '#071b21'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#080506'; g.fillRect(0, 0, W, H);
   let pk = 0.01; for (let i = 0; i < d.length; i += 8) pk = Math.max(pk, Math.abs(d[i]));
   for (let px = 0; px < W; px++) {
     let m = 0; for (let i = Math.floor(px / W * d.length), e = Math.floor((px + 1) / W * d.length); i < e; i += 4) m = Math.max(m, Math.abs(d[i]));
-    const h = Math.max(0.5, m / pk * mid * 0.9); g.fillStyle = px >= x(a) && px <= x(b) ? '#7fdcff' : '#2a5d6b'; g.fillRect(px, mid - h, 1, 2 * h);
+    const h = Math.max(0.5, m / pk * mid * 0.9); g.fillStyle = px >= x(a) && px <= x(b) ? '#f5e6e6' : '#4a2d33'; g.fillRect(px, mid - h, 1, 2 * h);
   }
   g.fillStyle = '#ffffff'; for (const t of [a, b]) { g.fillRect(clamp(x(t) - 1.5, 0, W - 3), 0, 3, H); g.beginPath(); g.arc(clamp(x(t), 7, W - 7), mid, 7, 0, 7); g.fill(); }
   $('#trimTxt').textContent = `${a.toFixed(2)}s → ${b.toFixed(2)}s  (${(b - a).toFixed(2)}s of ${src.duration.toFixed(2)}s)`;
