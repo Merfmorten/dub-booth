@@ -5,205 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dub Booth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#0c0a0f; --bg2:#15121a; --panel:#1b1722; --line:#2c2636; --text:#f2ecf6; --dim:#9a8fa6;
-  --red:#ff3d57; --red2:#ff6f81; --amber:#ffb547; --green:#4ce0a0;
-  --r:14px; --sans:"Bricolage Grotesque",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
-body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#2a1020 0%,transparent 60%),var(--bg)}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:.6em 1em;transition:.15s}
-button:hover:not(:disabled){border-color:#4a405a;background:#231e2c}
-button:disabled{opacity:.4;cursor:not-allowed}
-input[type=text]{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.65em .8em;width:100%}
-input[type=text]:focus{outline:none;border-color:var(--red)}
-kbd{font-family:var(--mono);font-size:.7em;opacity:.55;border:1px solid currentColor;border-radius:4px;padding:0 .3em;margin-left:.4em}
-.top{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(12,10,15,.88);backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em}
-.onair{font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;border:1.5px solid #4a2630;color:#6b3440;letter-spacing:.15em;transition:.2s}
-.onair.live{color:#fff;background:var(--red);border-color:var(--red);box-shadow:0 0 18px var(--red),0 0 40px rgba(255,61,87,.4);animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 8px var(--red)}}
-.steps{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:wrap}
-.steps button{background:transparent;border-color:transparent;color:var(--dim);padding:.45em .8em}
-.steps button.on{color:var(--text);border-color:var(--line);background:var(--panel)}
-.steps .sep{color:#3a3246}
-.netdot{font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}
-.netdot i{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block}
-.netdot.ok i{background:var(--green);box-shadow:0 0 8px var(--green)}
-.netdot.warn i{background:var(--amber)}
-.netdot.bad i{background:var(--red)}
-main{max-width:1240px;margin:0 auto;padding:24px 16px 60px}
-.screen[hidden]{display:none}
-h1{font-size:clamp(30px,5vw,54px);line-height:1;margin:.2em 0 .3em;letter-spacing:-.02em}
-h1 em{font-style:normal;color:var(--red)}
-h2{margin:0 0 .3em;font-size:28px;line-height:1.1}
-h3{margin:0 0 .8em;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
-.sub{color:var(--dim);max-width:62ch;line-height:1.5}
-.meta{color:var(--dim);font-size:13px;line-height:1.5}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:.4em;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:.6em 1em}
-.btn:hover{border-color:#4a405a}
-.primary{background:var(--red)!important;border-color:var(--red)!important;color:#fff;font-weight:600}
-.primary:hover:not(:disabled){background:var(--red2)!important;border-color:var(--red2)!important}
-.big{font-size:18px;padding:.8em 1.4em;border-radius:12px}
-.wide{width:100%}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.panel.hot{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 40px rgba(255,61,87,.15)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px dashed #3a3246;border-radius:14px;padding:26px 14px;text-align:center;background:var(--bg2);transition:.15s}
-.drop.over{border-color:var(--red);background:#1f1218}
-.drop b{font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.15s;text-align:left;padding:0}
-.card:hover{transform:translateY(-2px);border-color:var(--red)}
-.thumb{aspect-ratio:16/9;background:#000 center/cover no-repeat}
-.card .body{padding:10px 12px}
-.card b{display:block;font-size:15px;margin-bottom:2px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
-.err{color:var(--red2);font-size:14px;min-height:1.2em;margin-top:8px}
-/* lobby */
-.lobby{display:grid;grid-template-columns:1fr 360px;gap:20px}
-.packhead{display:flex;gap:16px;align-items:center;margin-bottom:18px}
-.packhead .thumb{width:180px;flex:none;border-radius:12px;border:1px solid var(--line)}
-.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.role{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.role.mine{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
-.role .thumb{aspect-ratio:16/10}
-.role .body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
-.role b{font-size:16px}
-.owner{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
-.owner i,.pdot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.plist .p{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
-.plist .p:last-child{border:0}
-.plist .p .nm{flex:1;font-weight:600}
-.tagx{font-size:11px;font-family:var(--mono);padding:2px 6px;border-radius:5px;background:#2a2333;color:#cfc3db}
-.tagx.ok{background:#173a2c;color:var(--green)}
-.tagx.wait{background:#3a2c14;color:var(--amber)}
-.tagx.off{background:#3a1820;color:var(--red2)}
-.invite{display:flex;gap:8px}
-.invite input{font-family:var(--mono);font-size:13px}
-.code{font-family:var(--mono);font-size:28px;letter-spacing:.2em;font-weight:600;color:var(--amber);margin:6px 0}
-.banner{background:#2a1520;border:1px solid var(--red);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.banner.info{background:#1b2230;border-color:#3b4f7a}
-/* booth */
-.booth{display:grid;grid-template-columns:1fr 330px;gap:20px}
-.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
-.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-.stage canvas[hidden]{display:none}
-.stage.rec{border-color:var(--red);box-shadow:0 0 0 2px var(--red),0 0 40px rgba(255,61,87,.35)}
-.tag{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.7);padding:5px 10px;border-radius:8px;font-weight:600}
-.up{position:absolute;right:12px;top:12px;padding:5px 10px;border-radius:8px;font-weight:600;color:#111}
-.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;background:rgba(0,0,0,.55);color:#fff}
-.count[hidden]{display:none}
-.caption{font-size:clamp(22px,3vw,34px);font-weight:600;text-align:center;margin:18px 0 12px;line-height:1.25;min-height:1.3em}
-.meter{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:0 0 14px;border:1px solid var(--line)}
-.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .05s}
-.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.controls button{flex:1 1 140px}
-button.rec{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-button.rec:hover:not(:disabled){background:var(--red2)}
-button.rec.live{background:#fff;color:var(--red)}
-.nav2{display:flex;justify-content:space-between;align-items:center;margin:14px 0;color:var(--dim);font-family:var(--mono);font-size:13px;gap:8px}
-.locks{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-label.ck{display:flex;gap:8px;align-items:center;cursor:pointer;color:#ddd;font-size:14px}
-.judges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.judge{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.judge .n{font-size:13px;color:var(--dim)}
-.judge .s{font-size:44px;font-weight:800;line-height:1.1;margin:4px 0}
-.judge .q{font-size:13px;color:#d6cbe0;line-height:1.35}
-.judge.pop{animation:pop .35s ease-out backwards}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.jnote{grid-column:1/-1;color:var(--dim);text-align:center;font-size:14px;padding:14px;border:1px dashed var(--line);border-radius:12px}
-.jtotal{grid-column:1/-1;text-align:center;font-family:var(--mono);color:var(--amber)}
-.side{display:flex;flex-direction:column;gap:12px;min-width:0}
-.side .panel{padding:14px}
-select{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:.45em .6em}
-#lineList{list-style:none;margin:0;padding:0;max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
-#lineList li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
-#lineList li:hover{background:#1d1824}
-#lineList li.cur{background:#2a1520;box-shadow:inset 3px 0 var(--red)}
-#lineList li.locked{opacity:.55}
-#lineList .ts{font-family:var(--mono);font-size:11px;color:var(--dim);width:40px;flex:none}
-#lineList .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lineList .st{flex:none;font-size:12px}
-.prog{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
-.prog .nm{width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prog .bar2{flex:1;height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}
-.prog .bar2 div{height:100%}
-.prog .n{font-family:var(--mono);font-size:12px;color:var(--dim);width:42px;text-align:right}
-.wavebox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
-.wavehead{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim);flex-wrap:wrap}
-.wavehead .key{margin-left:auto;display:flex;gap:6px;align-items:center}
-.wavehead .key i{width:14px;height:3px;display:inline-block;border-radius:2px}
-.wavehead .lo{background:#ff4fd8}.wavehead .lt{background:#3fd8ff}
-#wave{width:100%;height:136px;display:block;border-radius:8px}
-.wavefoot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:6px;gap:8px}
-/* premiere */
-.prem{display:grid;grid-template-columns:1fr 330px;gap:20px}
-#cv{width:100%;display:block;background:#000;border-radius:var(--r);border:1px solid var(--line)}
-.screenbox{position:relative}
-.vidhost{position:absolute;inset:0;overflow:hidden;background:#000;border-radius:var(--r)}
-.vidhost[hidden]{display:none}
-.vidhost>*{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important}
-.vidhost video{object-fit:contain}
-.caps{position:absolute;left:0;right:0;bottom:5%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 12px}
-.caps span{background:rgba(0,0,0,.72);padding:.25em .7em;border-radius:.3em;font-weight:600;font-size:clamp(14px,2.2vw,26px);text-align:center}
-.bar{height:10px;background:var(--bg2);border-radius:99px;margin:12px 0;overflow:hidden;border:1px solid var(--line)}
-.bar.seek{cursor:pointer}
-.bar div{height:100%;width:0;background:var(--red)}
-.time{font-family:var(--mono);color:var(--dim);font-size:13px}
-.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.opts input[type=range]{width:110px;accent-color:var(--red)}
-.note{color:var(--amber);font-size:14px;line-height:1.5}
-.note code{font-family:var(--mono);font-size:12px;background:#000;padding:2px 5px;border-radius:4px;color:#ddd}
-.sb{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
-.sb:last-child{border:0}
-.sb b{font-family:var(--mono)}
-details summary{cursor:pointer;color:var(--dim);font-size:14px}
-.dlg{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(440px,92vw)}
-.dlg::backdrop{background:rgba(0,0,0,.6)}
-.dlg label.ck{margin:8px 0}
-.maker{display:grid;grid-template-columns:1fr 360px;gap:20px}
-.mkvid{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
-.mkvid video{width:100%;height:100%;object-fit:contain;display:block}
-#mkTl{width:100%;height:150px;display:block;border-radius:10px;background:#0a080d;border:1px solid var(--line);cursor:crosshair;margin-top:12px;touch-action:none}
-#mkMini{width:100%;height:20px;display:block;border-radius:6px;margin-top:6px;cursor:pointer;touch-action:none}
-#mkCapNow:empty{display:none}
-.mkctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.mkctl .time{min-width:120px}
-.mkedit{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:end}
-.mkedit .full{grid-column:1/-1}
-.mklines{list-style:none;margin:0;padding:0;max-height:42vh;overflow:auto}
-.mklines li{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
-.mklines li:hover{background:#1d1824}
-.mklines li.sel{background:#2a1520;box-shadow:inset 3px 0 var(--red)}
-.mklines .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mklines button{padding:.2em .5em}
-.tktools{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end;font-size:14px}
-#tkList:not(:empty){margin-bottom:12px}
-.tktools input,.pv input{width:100%;accent-color:var(--red)}
-.pv{display:block;margin-bottom:8px;font-size:14px}
-.chipx{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:99px;background:#2a2333;margin:0 6px 6px 0;font-size:13px}
-.chipx button{padding:0 .45em;border:0;background:transparent;color:var(--dim)}
-@media (max-width:900px){.maker,.mkedit,.tktools{grid-template-columns:1fr}}
-.ver{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:0;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#2a2333;border:1px solid #4a405a;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:min(560px,90vw);z-index:20;line-height:1.4}
-#toast.on{opacity:1;transform:translateX(-50%)}
-@media (max-width:900px){.booth,.prem,.lobby,.two{grid-template-columns:1fr}.judge .s{font-size:34px}.packhead .thumb{width:120px}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=28.12">
 </head>
 <body>
+<nav class="rail" aria-label="Main">
+  <svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><rect x="3" y="11" width="50" height="38" rx="10" fill="#ffd23f"/><rect x="9" y="17" width="30" height="26" rx="6" fill="#0c2a33"/><path d="M19 4l9 8 9-8" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M14 31q10 12 20 0z" fill="#ff7a66"/><circle cx="19" cy="25" r="2.5" fill="#fff"/><circle cx="29" cy="25" r="2.5" fill="#fff"/><circle cx="46" cy="23" r="3" fill="#0c2a33"/><circle cx="46" cy="33" r="3" fill="#0c2a33"/></svg>
+  <button id="navPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Play</button>
+  <button id="mkOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/></svg>Editor</button>
+  <button id="navMic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Mic</button>
+  <span class="gap"></span>
+  <button data-help><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 113.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01"/></svg>Help</button>
+</nav>
 <header class="top">
-  <div class="brand"><span class="onair" id="onair">ON AIR</span><span>DUB BOOTH</span><span class="ver" title="Version of the site you have open">v23.12</span></div>
+  <div class="brand"><span>Dub Booth</span><span class="ver" title="Version of the site you have open">v28.12</span><span class="onair" id="onair">On air</span></div>
   <div class="steps" id="steps">
-    <button data-phase="lobby">Lobby</button><span class="sep">›</span>
-    <button data-phase="record">Booth</button><span class="sep">›</span>
-    <button data-phase="premiere">Premiere</button>
+    <button data-phase="lobby">Lobby</button><button data-phase="record">Booth</button><button data-phase="premiere">Premiere</button>
   </div>
   <button id="leaveBtn" hidden>Leave</button><span class="netdot" id="netdot"><i></i><span>offline</span></span>
 </header>
@@ -211,39 +28,57 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 <main>
 <!-- ===================== HOME ===================== -->
 <section class="screen" id="scr-home">
-  <h1 id="heroTitle">Drop a pack. Grab a mic.<br><em>Ruin a scene.</em></h1>
-  <p class="sub" id="heroSub">Host a game, pick your role, and send your friends the invite link. Everyone records their own character from home, then you all watch the finished dub together.</p>
-  <div class="panel" style="max-width:420px;margin-top:18px">
-    <div class="field" style="margin:0"><label for="myName">Your name</label>
-      <input type="text" id="myName" maxlength="20" placeholder="e.g. Merf"></div>
+  <div class="hero">
+    <div>
+      <h1 id="heroTitle">Give the scene your voice</h1>
+      <p class="sub" id="heroSub">Load a pack or any video, share the roles with your friends, and record it line by line. Then watch the dub together.</p>
+      <div class="field" style="margin:0"><label for="myName">Your name</label><input type="text" id="myName" maxlength="20" placeholder="What your friends call you"></div>
+    </div>
+    <svg viewBox="0 0 640 400" role="img" aria-label="Two cartoon characters on a television being dubbed into a microphone">
+      <defs><linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ffd98a"/></linearGradient><clipPath id="hTv"><rect x="118" y="84" width="330" height="236" rx="26"/></clipPath></defs>
+      <circle cx="330" cy="230" r="230" fill="#239aa0"/><path d="M-1600 352h3000v80h-3000z" fill="#125a62"/>
+      <path d="M216 54L168 6M300 54l54-50" stroke="#0a222a" stroke-width="8" stroke-linecap="round"/><circle cx="168" cy="6" r="8" fill="#ffd23f"/><circle cx="354" cy="4" r="8" fill="#ffd23f"/>
+      <path d="M130 352l-16 30M470 352l16 30" stroke="#0a222a" stroke-width="16" stroke-linecap="round"/>
+      <rect x="84" y="52" width="444" height="304" rx="42" fill="#0a222a"/><rect x="84" y="44" width="444" height="300" rx="42" fill="#ffd23f"/><path d="M84 300v2q0 42 42 42h360q42 0 42-42v-2q0 30-42 30H126q-42 0-42-30z" fill="#dba714"/>
+      <rect x="106" y="72" width="354" height="260" rx="34" fill="#0a222a"/>
+      <g clip-path="url(#hTv)"><path d="M118 84h330v236H118z" fill="url(#hSky)"/><circle cx="380" cy="140" r="30" fill="#fff3cf"/>
+        <path d="M118 236q60-60 130-20t200-30v140H118z" fill="#e2725b"/><path d="M118 276q90-40 180-10t150-10v70H118z" fill="#9c3f4e"/>
+        <g><path d="M150 330q-4-92 52-92t54 92z" fill="#2b6fb5"/><path d="M228 246q28 20 28 84h-26q8-46-2-84z" fill="#1d5390"/><ellipse cx="202" cy="196" rx="44" ry="48" fill="#8fe0c0"/><path d="M226 156q34 40-4 86 40-18 24-60-6-18-20-26z" fill="#62bf9b"/><circle cx="188" cy="186" r="12" fill="#fff"/><circle cx="218" cy="186" r="12" fill="#fff"/><circle cx="192" cy="188" r="5" fill="#10222a"/><circle cx="222" cy="188" r="5" fill="#10222a"/><path d="M182 210q22 34 42 0z" fill="#7d2235"/><path d="M190 222q12 12 26 0-12-8-26 0z" fill="#ff8f8f"/><path d="M174 156l-14-26M206 148l4-30" stroke="#62bf9b" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="130" r="7" fill="#ffd23f"/><circle cx="210" cy="118" r="7" fill="#ffd23f"/></g>
+        <g><path d="M304 330q0-74 54-74t56 74z" fill="#5b2f82"/><rect x="316" y="172" width="84" height="88" rx="24" fill="#ffc39a"/><path d="M380 172q20 0 20 24v40q0 24-20 24 10-44 0-88z" fill="#ea9f73"/><path d="M308 190q-2-46 50-46t50 46q-30-22-100 0z" fill="#3c2030"/><circle cx="342" cy="208" r="6" fill="#10222a"/><circle cx="374" cy="208" r="6" fill="#10222a"/><path d="M332 196l16 4M384 196l-16 4" stroke="#3c2030" stroke-width="5" stroke-linecap="round"/><path d="M346 238q12-9 24 0" stroke="#7d2235" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <path d="M118 84h110L118 230z" fill="#fff" opacity=".12"/></g>
+      <circle cx="494" cy="122" r="20" fill="#0a222a"/><path d="M494 122l10-12" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><circle cx="494" cy="180" r="20" fill="#0a222a"/><path d="M494 180l-12-8" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><path d="M478 230h32M478 246h32M478 262h32M478 278h32" stroke="#b58d0c" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="560" cy="384" rx="66" ry="11" fill="#0a222a"/><path d="M560 380V270" stroke="#c7dde0" stroke-width="12"/><path d="M564 380V270" stroke="#8fb0b5" stroke-width="4"/>
+      <path d="M518 236q0 54 42 54t42-54" fill="none" stroke="#c7dde0" stroke-width="9" stroke-linecap="round"/><rect x="528" y="140" width="64" height="124" rx="32" fill="#e8462f"/><path d="M574 146q18 8 18 34v50q0 26-18 32 8-58 0-116z" fill="#b02d1c"/><path d="M528 196h64M528 212h64" stroke="#8a1f12" stroke-width="5"/><path d="M542 164q4-10 14-12" stroke="#ffb3a6" stroke-width="6" stroke-linecap="round" fill="none"/>
+    </svg>
   </div>
   <div class="two">
     <div class="panel" id="hostPanel">
-      <h3>Host a game</h3>
+      <h3>Start a dub</h3>
       <label class="drop" id="drop">
-        <b>Drop a pack .zip here</b>
-        <span class="row">
-          <span class="btn primary">Choose .zip<input type="file" id="zipIn" accept=".zip" multiple hidden></span>
-          <span class="btn" id="folderBtn">Choose folder</span>
+        <b>Drop a pack or a video here</b>
+        <span class="row" style="justify-content:center">
+          <span class="btn primary">Choose a file<input type="file" id="zipIn" multiple hidden></span>
+          <span class="btn" id="folderBtn">Choose a folder</span>
         </span>
         <input type="file" id="dirIn" webkitdirectory multiple hidden>
-        <span class="meta" id="loadMsg"></span>
+        <span class="meta">Packs open the lobby. Videos and sound files open the editor, where you turn them into a pack.</span>
+        <span class="note" id="loadMsg"></span>
       </label>
       <div class="grid" id="packGrid"></div>
-      <button class="wide" id="mkOpen" style="margin-top:14px">🎬 Make a pack from a video</button>
+      <p class="meta" style="margin-bottom:0"><button data-help>Which files work?</button></p>
     </div>
     <div class="panel" id="joinPanel">
       <h3>Join a friend</h3>
       <div class="field"><label for="joinCode">Invite link or code</label>
-        <input type="text" id="joinCode" placeholder="paste the link or the 6-letter code"></div>
-      <button class="primary wide" id="joinBtn">Join game</button>
+        <input type="text" id="joinCode" placeholder="Paste the link or the 6-letter code"></div>
+      <button class="primary wide big" id="joinBtn">Join game</button>
       <div class="err" id="joinErr"></div>
-      <p class="meta">After you join, the host will tell you which pack to load. You can load the same zip, or get it straight from them.</p>
+      <p class="meta">You'll get the pack straight from your friend, so you don't need to download anything first.</p>
     </div>
   </div>
-  <div class="two" id="library" hidden>
-    <div class="panel"><h3>Your packs</h3><ol class="mklines" id="libPacks"></ol></div>
-    <div class="panel"><h3>Your dubs</h3><ol class="mklines" id="libDubs"></ol></div>
+  <div id="library" hidden>
+    <h2>Your dubs</h2><ol class="shelf" id="libDubs"></ol>
+    <h2>Your packs</h2><ol class="shelf" id="libPacks"></ol>
   </div>
 </section>
 
@@ -259,14 +94,15 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
           <div class="meta" id="lpMeta"></div>
         </div>
       </div>
+      <details id="packCheck" class="packcheck" hidden></details>
       <div id="needPack" class="panel hot" hidden style="margin-bottom:18px">
         <h3>Load the same pack to play</h3>
-        <p style="margin-top:0">The host is playing <b id="needTitle"></b>. Load that pack's zip (or folder) here.</p>
-        <button class="primary big wide" id="getPack" style="margin-bottom:12px">⬇ Get it from the host</button>
+        <p style="margin-top:0">The host is playing <b id="needTitle"></b>. Get it from them, or load your own copy.</p>
+        <button class="primary big wide" id="getPack" style="margin-bottom:12px">Get it from the host</button>
         <label class="drop" id="drop2">
-          <b>Drop the pack .zip here</b>
+          <b>Or drop the pack here</b>
           <span class="row">
-            <span class="btn primary">Choose .zip<input type="file" id="zipIn2" accept=".zip" hidden></span>
+            <span class="btn primary">Choose a file<input type="file" id="zipIn2" hidden></span>
             <span class="btn" id="folderBtn2">Choose folder</span>
           </span>
           <input type="file" id="dirIn2" webkitdirectory multiple hidden>
@@ -305,7 +141,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
       <p class="caption" id="lineCaption"></p>
       <div class="meter"><div id="meterFill"></div></div>
       <div class="wavebox">
-        <div class="wavehead"><span id="winLabel">WINDOW</span><span class="key"><i class="lo"></i>Original<i class="lt"></i>Your take</span></div>
+        <div class="wavehead"><span id="winLabel"></span><span class="key"><i class="lo"></i>Original<i class="lt"></i>Your take</span></div>
         <canvas id="wave" width="1400" height="190"></canvas>
         <div class="wavefoot"><span id="winState">Ready to record</span><span id="winTime"></span></div>
       </div>
@@ -313,7 +149,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <button id="bOrig">▶ Original<kbd>O</kbd></button>
         <button id="bRec" class="rec">● Record<kbd>Space</kbd></button>
         <button id="bTake" disabled>▶ Take<kbd>P</kbd></button>
-        <button id="bScene" disabled>🎬 In scene<kbd>S</kbd></button>
+        <button id="bScene" disabled>In scene<kbd>S</kbd></button>
       </div>
       <div class="nav2">
         <button id="bPrev">← Prev</button>
@@ -321,9 +157,9 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <button id="bNext">Next →</button>
       </div>
       <div class="locks">
-        <label class="ck">🎭 Voice <select id="fxSel"></select></label>
-        <button id="micBtn">🎙 Mic settings</button>
-        <label class="ck" id="trBox" hidden>💬 Captions <select id="trSel"></select></label>
+        <label class="ck">Voice <select id="fxSel"></select></label>
+        <button id="micBtn">Mic settings</button>
+        <label class="ck" id="trBox" hidden>Captions <select id="trSel"></select></label>
       </div>
       <div class="locks">
         <label class="ck"><input type="checkbox" id="optRecVid" checked> Show the scene while recording</label>
@@ -336,7 +172,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
         <div class="tktools">
           <label>Take volume <b id="tkVolTxt"></b><input type="range" id="tkVol" min="0" max="3" step="0.05"></label>
           <label>Timing <b id="tkNudgeTxt"></b><input type="range" id="tkNudge" min="-500" max="500" step="10"></label>
-          <button id="tkTrim">✂ Trim</button>
+          <button id="tkTrim">Trim</button>
         </div>
       </div>
       <div class="judges" id="judges" style="margin-top:14px"></div>
@@ -364,7 +200,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
           <button class="primary" id="pPlay">▶ Play</button>
           <span class="time" id="pTime">0:00 / 0:00</span>
         </div>
-        <button id="pExport">⬇ Save as video</button>
+        <button id="pExport">Save as video</button>
       </div>
       <p class="meta" id="pCtrlNote"></p>
       <div class="opts">
@@ -386,8 +222,8 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
           <summary>Backup: share takes as files</summary>
           <p class="meta">If the connection is acting up, export your takes and send the zip to whoever needs them.</p>
           <div class="row">
-            <button id="expTakes">⬇ Export takes</button>
-            <label class="btn">⬆ Import<input type="file" id="impTakes" accept=".zip" multiple hidden></label>
+            <button id="expTakes">Export takes</button>
+            <label class="btn">Import<input type="file" id="impTakes" accept=".zip" multiple hidden></label>
           </div>
           <p class="meta" id="impMsg"></p>
         </details>
@@ -404,73 +240,72 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 </section>
 <!-- ===================== PACK MAKER ===================== -->
 <section class="screen" id="scr-maker" hidden>
-  <div class="row" style="justify-content:space-between;margin-bottom:6px">
-    <h2 style="margin:0">🎬 Pack Maker</h2><span class="row"><button id="mkOther" hidden>Open another video</button><button id="mkBack">← Back</button></span>
-  </div>
-  <p class="sub" style="margin-top:4px">Turn any video into a pack: drag over the timeline to mark a line, pick who says it, type what they say. Drag a line to move it, or its edges to trim it. Then play it right away or download the zip for your friends.</p>
-  <div id="mkStart" class="panel" style="max-width:640px">
-    <label class="drop" id="mkDrop">
-      <b>Drop a video here (or a pack .zip to edit it)</b>
-      <span class="btn primary">Choose video<input type="file" id="mkVidIn" accept="video/*,.zip,.mp4,.m4v,.webm,.mov,.mkv,.avi,.wmv,.asf,.flv,.f4v,.mpg,.mpeg,.vob,.ts,.mts,.m2ts,.3gp,.ogv,.ogm,.divx,.rmvb,.mxf,.gif" hidden></span>
-      <span class="meta">MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPG, TS, 3GP and more. Anything your friends' browsers can't play is converted on your computer first.</span>
-      <span class="meta" id="mkLoadMsg" style="color:var(--amber)"></span>
-      <button id="mkStop" hidden>Cancel</button>
-    </label>
-    <div id="mkRecent" hidden style="margin-top:16px"><h3>Keep working on</h3><ol class="mklines" id="mkRecentList"></ol></div>
+  <div class="mktop"><h2 style="margin:0">Editor</h2>
+    <span class="row"><button id="mkOther" hidden>Open another file</button><button id="mkBack">← Back</button></span></div>
+  <div id="mkStart" class="two" style="margin-top:0">
+    <div class="panel">
+      <label class="drop" id="mkDrop">
+        <b>Drop a video, a sound file, or a pack to edit</b>
+        <span class="btn primary">Choose a file<input type="file" id="mkVidIn" hidden></span>
+        <span class="meta">Almost any format works. What your friends' browsers can't play is converted on your computer, and you're told right away if a file won't work.</span>
+        <span class="note" id="mkLoadMsg"></span>
+        <button id="mkStop" hidden>Cancel</button>
+      </label>
+      <p class="meta" style="margin-bottom:0"><button data-help>Which files work?</button></p>
+    </div>
+    <div class="panel" id="mkRecent" hidden><h3>Keep working on</h3><ol class="mklines" id="mkRecentList"></ol></div>
   </div>
   <div id="mkWork" class="maker" hidden>
-    <div>
-      <div class="mkvid"><video id="mkVid" playsinline preload="auto"></video><div class="caps"><span id="mkCapNow"></span></div><audio id="mkSound" preload="auto"></audio></div>
-      <canvas id="mkTl"></canvas>
-      <canvas id="mkMini" title="The whole video: click to jump there"></canvas>
+    <div class="mkvid"><video id="mkVid" playsinline preload="auto"></video><div class="caps"><span id="mkCapNow"></span></div><audio id="mkSound" preload="auto"></audio></div>
+    <div class="mkline">
+      <h3 id="mkLinesHead">Lines</h3>
+      <div id="mkMulti" class="row" hidden><b id="mkMultiTxt"></b><select id="mkMultiChar"></select><button id="mkMerge">Join</button><button id="mkMultiDel">Delete</button><button id="mkMultiNone">Clear</button></div>
+      <ol class="mklines" id="mkLines"></ol>
+    </div>
+    <div class="wideRow tlbox">
       <div class="mkctl">
-        <button id="mkPlay" class="primary">▶ Play<kbd>Space</kbd></button>
-        <span class="time" id="mkTime">0:00.0</span>
-        <button id="mkBk">−1s<kbd>←</kbd></button><button id="mkFw">+1s<kbd>→</kbd></button>
+        <button id="mkPlay" class="primary">▶ Play<kbd>Space</kbd></button><span class="time" id="mkTime">0:00.0</span>
+        <button id="mkBk" title="Back one second (←)">−1s</button><button id="mkFw" title="Forward one second (→)">+1s</button>
         <button id="mkSetS">Start here<kbd>I</kbd></button><button id="mkSetE">End here<kbd>O</kbd></button>
-        <button id="mkPlaySel">▶ Selection<kbd>P</kbd></button>
+        <button id="mkPlaySel">▶ Line<kbd>P</kbd></button>
         <label class="ck"><input type="checkbox" id="mkLoopCk"> Loop</label>
         <label class="ck">Speed <select id="mkSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+        <span class="row push"><button id="mkUndo" title="Ctrl+Z">Undo</button><button id="mkRedo" title="Ctrl+Y">Redo</button><button id="mkZout" title="Zoom out (or use the mouse wheel)">−</button><button id="mkZfit">Fit</button><button id="mkZin" title="Zoom in">＋</button></span>
       </div>
-      <div class="mkctl">
-        <button id="mkUndo" title="Ctrl+Z">↶ Undo</button><button id="mkRedo" title="Ctrl+Y">↷ Redo</button>
-        <button id="mkSplit" title="Cut the line in two at the red playhead">✂ Split<kbd>S</kbd></button>
-        <button id="mkFind" title="Marks the loud parts as lines. A rough start: loud music gets marked too.">✨ Find voices</button>
-        <label class="btn">Import subtitles<input type="file" id="mkSrt" accept=".srt,.vtt,.ass,.ssa" hidden></label>
-        <button id="mkSubsIn" class="primary" hidden>Use the video's own subtitles</button>
-        <span class="row" style="margin-left:auto"><button id="mkZout" title="Zoom out (or use the mouse wheel)">−</button><button id="mkZfit">Fit</button><button id="mkZin" title="Zoom in">＋</button></span>
+      <canvas id="mkTl"></canvas>
+      <canvas id="mkMini" title="The whole video: click to jump there"></canvas>
+      <div class="mkedit">
+        <div class="field"><label for="mkChar">Who says it</label><select id="mkChar" style="width:100%"></select></div>
+        <div class="field"><label for="mkCap" id="mkEdTitle">New line</label><input type="text" id="mkCap" maxlength="200" placeholder="What they say"></div>
+        <span class="row"><button id="mkSplit" title="Cut the line in two at the playhead">Split<kbd>S</kbd></button><button id="mkDup" disabled>Copy<kbd>D</kbd></button><button id="mkDel" disabled>Delete</button><button class="primary" id="mkAdd">＋ Add line<kbd>Enter</kbd></button></span>
+      </div>
+      <p class="meta" id="mkSelTxt" style="margin:10px 0 0"></p>
+    </div>
+    <div class="wideRow mk3">
+      <div class="panel">
+        <h3>Characters</h3>
+        <div id="mkChars" style="margin-bottom:10px"></div>
+        <div class="invite"><input type="text" id="mkNewChar" maxlength="30" placeholder="Add a character"><button id="mkAddChar">Add</button></div>
+        <h3 style="margin-top:22px">Find lines for me</h3>
+        <div class="row"><button id="mkFind" title="Marks the loud parts as lines. Loud music gets marked too.">Find voices</button><label class="btn">Add subtitles<input type="file" id="mkSrt" hidden></label><button id="mkSubsIn" class="primary" hidden>Use the video's own subtitles</button></div>
       </div>
       <div class="panel">
-        <h3 id="mkEdTitle">New line</h3>
-        <div class="mkedit">
-          <div class="field" style="margin:0"><label for="mkChar">Who says it</label><select id="mkChar" style="width:100%"></select></div>
-          <div class="field" style="margin:0"><label for="mkCap">What they say (caption)</label><input type="text" id="mkCap" maxlength="200" placeholder="e.g. Someone has to get off her butt and work around here."></div>
-          <div class="full row" style="justify-content:space-between">
-            <span class="meta" id="mkSelTxt"></span>
-            <span class="row"><button id="mkDup" disabled>Duplicate<kbd>D</kbd></button><button id="mkDel" disabled>Delete<kbd>Del</kbd></button><button class="primary" id="mkAdd">＋ Add line<kbd>Enter</kbd></button></span>
-          </div>
-        </div>
+        <h3>Video and music</h3>
+        <p style="margin:0 0 8px">Keep only part of the video:</p>
+        <div class="row"><button id="mkCutA">Start video here</button><button id="mkCutB">End video here</button><button id="mkCutAll" hidden>Keep all</button></div>
+        <p class="note" id="mkCutTxt" style="margin:6px 0 0"></p>
+        <p style="margin:18px 0 8px">Music under the voices: <b id="mkMusicTxt"></b></p>
+        <div class="row"><label class="btn">Use my own track<input type="file" id="mkMusicIn" hidden></label><button id="mkMusicDel" hidden>Remove it</button></div>
+        <div id="mkDuckBox" style="margin-top:14px"><label>Original voices left in: <b id="mkDuckTxt">15%</b><input type="range" id="mkDuck" min="0" max="100" step="5" value="15" style="width:100%"></label></div>
+      </div>
+      <div class="panel">
+        <h3>Finish</h3>
+        <div class="field"><label for="mkTitle">Pack name</label><input type="text" id="mkTitle" maxlength="60"></div>
+        <button class="primary wide big" id="mkPlayNow">▶ Play this pack now</button>
+        <button class="wide" id="mkDownload" style="margin-top:10px">Download the pack</button>
+        <p class="note" id="mkMsg"></p>
       </div>
     </div>
-    <aside class="side">
-      <div class="panel">
-        <h3>Pack</h3>
-        <div class="field"><label for="mkTitle">Title</label><input type="text" id="mkTitle" maxlength="60"></div>
-        <label style="font-size:13px;color:var(--dim)">Characters</label>
-        <div id="mkChars" style="margin:8px 0"></div>
-        <div class="invite"><input type="text" id="mkNewChar" maxlength="30" placeholder="Add a character…"><button id="mkAddChar">Add</button></div>
-      </div>
-      <div class="panel"><h3 id="mkLinesHead">Lines</h3><ol class="mklines" id="mkLines"></ol></div>
-      <div class="panel">
-        <h3>Build</h3>
-        <div id="mkDuckBox"><label style="display:block;font-size:14px">Original voices left in the music during lines: <b id="mkDuckTxt">15%</b>
-          <input type="range" id="mkDuck" min="0" max="100" step="5" value="15" style="width:100%;accent-color:var(--red)"></label>
-        <p class="meta" style="margin:6px 0 12px">The music track is the video's own sound, turned down while each line is spoken so your voices replace the originals.</p></div>
-        <button class="primary wide" id="mkPlayNow">▶ Play this pack now</button>
-        <button class="wide" id="mkDownload" style="margin-top:8px">⬇ Download pack .zip</button>
-        <p class="meta" id="mkMsg"></p>
-      </div>
-    </aside>
   </div>
 </section>
 </main>
@@ -486,6 +321,14 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
   <div class="row"><button id="micTest">● Test: record 3 seconds</button><span class="meta" id="micTestMsg"></span></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="primary" id="micClose">Done</button></div>
 </dialog>
+<dialog id="chkDlg" class="dlg"><h3 id="chkTitle"></h3><ul class="checks" id="chkList"></ul>
+  <div class="row" style="justify-content:space-between;margin-top:22px"><button data-help>Which files work?</button><button class="primary" id="chkClose">Got it</button></div></dialog>
+<dialog id="helpDlg" class="dlg"><h3>How it works</h3>
+  <ol><li>Drop a pack to play it, or drop a video to make your own.</li><li>Send the invite link to your friends. They get the pack from you.</li><li>Everyone picks a role and records their lines.</li><li>Watch the premiere together and save it as a video.</li></ol>
+  <h4>Files that work</h4><dl id="helpFormats"></dl>
+  <h4>Files that don't</h4><p style="margin:0">Copy-protected films and music, unfinished downloads, playlists and links, and projects from video editors (export those as MP4 first). Videos over about 2 GB may be too big for the browser.</p>
+  <div class="row" style="justify-content:flex-end;margin-top:22px"><button class="primary" id="helpClose">Close</button></div></dialog>
+<div id="veil" hidden>Drop it anywhere</div>
 <dialog id="trimDlg" class="dlg" style="width:min(720px,94vw)">
   <h3>Trim your take</h3>
   <p class="meta" style="margin-top:0">Drag the yellow handles around the part you want to keep.</p>
@@ -498,7 +341,7 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px}
 <script src="jszip.min.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="ogv.js"></script>
-<script src="convert.js"></script>
+<script src="convert.js?v=28.12"></script>
 <script>
 'use strict';
 /* ================================================================
@@ -519,7 +362,13 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = t => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pack';
 const toArr = v => v == null ? [] : Array.isArray(v) ? v : [v];
-const COLORS = ['#ff3d57', '#ffb547', '#4ce0a0', '#7aa8ff', '#d77aff', '#5ee6ff', '#ff8a3d', '#c4ff5e'];
+// Scrolls a row into view inside its own list, without moving the page.
+function showInList(li) {
+  if (!li?.parentElement) return;
+  const box = li.parentElement, r = li.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (r.top < b.top) box.scrollTop -= b.top - r.top; else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
+}
+const COLORS = ['#ff8a75', '#7fdcff', '#8be36b', '#f5a3e0', '#ffb14a', '#b9a8ff', '#5fe0c4', '#e8e36a'];
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
 function el(tag, attrs = {}, ...kids) {
@@ -621,8 +470,8 @@ function parseIni(src) {
 /* ================================================================
    PACK LOADING
    ================================================================ */
-const AUDIO_EXT = ['wav', 'mp3', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'flac', 'webm'];
-const IMG_EXT = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+const AUDIO_EXT = ['wav', 'mp3', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'flac', 'webm', 'wma', 'aiff', 'aif', 'ac3', 'eac3', 'amr', 'caf', 'mp2', 'mka', 'mp4'];
+const IMG_EXT = ['png', 'jpg', 'jpeg', 'jfif', 'webp', 'gif', 'avif', 'bmp'];
 
 /* ---- fast zip reader: reads only the zip's table of contents, then pulls each file out when needed.
    Stored files are free slices of the zip (no copy); compressed ones use the browser's built-in unzip. ---- */
@@ -722,7 +571,6 @@ async function addGroups(groups, zipFile = null) {
       p.files = files; if (groups.size === 1) p.zipFile = zipFile;
       const dupe = S.packs.find(x => x.fp === p.fp);
       if (dupe) added.push(dupe); else { S.packs.push(p); added.push(p); }
-      if (p.warnings.length) toast(`Heads up (${p.title}): ` + p.warnings.slice(0, 3).join(' · '), 9000);
     } catch (e) { console.error(e); toast(`Couldn't read a pack: ${e.message}`); }
   }
   return added;
@@ -779,13 +627,14 @@ async function buildPack(dir, files) {
   const infoFile = [...lower.values()].find(f => /^_?pack_info\.ini$/i.test(f.name));
   const infoIni = infoFile ? parseIni(await readText(infoFile)) : {};   // optional: without it the folder name is the title
   const info = infoIni.data || infoIni._ || {};
-  const lines = [], warnings = [];
+  let lines = []; const warnings = [], dupes = [];
   for (const [lk, f] of lower) {
     if (!/\.(txt|ini)$/.test(lk) || lk.startsWith('_')) continue;
     let cfg;
     try { const ini = parseIni(await readText(f)); cfg = ini.data || ini._; } catch { warnings.push(`${f.name} can't be read`); continue; }
     if (!cfg || (cfg.caption == null && cfg.dub_timestamps == null)) continue;
     const base = f.name.slice(0, -4);
+    if (/\.txt$/i.test(f.name) && lower.has(base.toLowerCase() + '.ini')) { dupes.push(f.name); continue; }   // 01_Name.txt next to 01_Name.ini is the same line
     const chars = toArr(cfg.dub_characters).map(String).filter(Boolean);
     lines.push({
       id: base,
@@ -797,6 +646,12 @@ async function buildPack(dir, files) {
       take: null, refBuf: null, imgUrl: null,
     });
   }
+  const seen = new Set();                        // a copied line file ("01_Name copy.ini") would play the same clip twice
+  lines = lines.sort((a, b) => a.id.length - b.id.length).filter(l => {
+    const key = l.ts.length && JSON.stringify([l.ts, l.chars, l.caption]);
+    if (key && seen.has(key)) { dupes.push(l.id); return false; }
+    seen.add(key); return true;
+  });
   if (!lines.length) throw new Error('no line files found');
   for (const l of lines) if (!l.audio) warnings.push(`${l.id} has no audio file`);
   lines.sort((a, b) => (a.ts[0] ?? 1e9) - (b.ts[0] ?? 1e9) || a.id.localeCompare(b.id, undefined, { numeric: true }));
@@ -806,7 +661,7 @@ async function buildPack(dir, files) {
     title: String(info.title || dir.replace(/\/$/, '').split('/').pop() || 'Untitled pack'),
     authors: toArr(info.authors).map(String),
     readme: info.readme ? String(info.readme) : '',
-    lines, warnings, fp: fingerprint(lines),
+    lines, warnings, dupes, fp: fingerprint(lines),
     video: all.find(f => /^dub_video\./i.test(f.name)) || null,
     backing: all.find(f => /^_backing_track\./i.test(f.name)) || null,
     backBuf: null,
@@ -835,8 +690,13 @@ function ac() {
   return AC;
 }
 async function decode(blob) { return await ac().decodeAudioData(await blob.arrayBuffer()); }
+async function decodeAny(file) {                 // pack sounds: wma, ac3, aiff... are converted when the browser can't read them
+  const blob = await file.get();
+  try { return await decode(blob); }
+  catch (e) { if (!canConvert() || !blob.size) throw e; return await decode(await toWav(new File([blob], file.name))); }
+}
 // decode a shared file once, however many lines are cut from it
-async function fullBuf(file) { if (!file.decoded) file.decoded = decode(await file.get()); return file.decoded; }
+async function fullBuf(file) { if (!file.decoded) file.decoded = decodeAny(file); return file.decoded; }
 function sliceBuf(buf, start, end) {
   const sr = buf.sampleRate, a = Math.max(0, Math.floor(start * sr)), b = Math.min(buf.length, Math.floor(end * sr));
   const out = ac().createBuffer(buf.numberOfChannels, Math.max(1, b - a), sr);
@@ -844,15 +704,15 @@ function sliceBuf(buf, start, end) {
   return out;
 }
 const badFiles = new Set();
-function badFile(name, why) { console.warn(why); if (!badFiles.has(name)) { badFiles.add(name); toast(`Can't play "${name}". Re-save it as .wav or .mp3, then reload the pack.`, 9000); } }
+function badFile(name, why) { console.warn(why); if (!badFiles.has(name)) { badFiles.add(name); toast(`"${name}" won't play: it's damaged or not really a sound file. Re-save it as WAV or MP3, then reload the pack.`, 9000); } }
 async function refBuf(line) {
   if (!line.refBuf && line.audio) {
-    try { line.refBuf = line.slice ? sliceBuf(await fullBuf(line.audio), line.slice.start, line.slice.end) : await decode(await line.audio.get()); }
+    try { line.refBuf = line.slice ? sliceBuf(await fullBuf(line.audio), line.slice.start, line.slice.end) : await decodeAny(line.audio); }
     catch (e) { badFile(line.audio.name, e); line.audio = null; }   // one bad file shouldn't break the game
   }
   return line.refBuf;
 }
-async function backBuf(p) { if (!p.backBuf && p.backing) { try { p.backBuf = await decode(await p.backing.get()); } catch (e) { badFile(p.backing.name, e); p.backing = null; } } return p.backBuf; }
+async function backBuf(p) { if (!p.backBuf && p.backing) { try { p.backBuf = await decodeAny(p.backing); } catch (e) { badFile(p.backing.name, e); p.backing = null; } } return p.backBuf; }
 
 let previewSrcs = [];
 function stopPreview() { for (const s of previewSrcs) { try { s.stop(); } catch {} } previewSrcs = []; }
@@ -1033,7 +893,7 @@ function hostOnMsg(conn, m) {
     }
     NET.conns.set(pid, conn);
     sendTo(conn, { t: 'welcome', you: pid, name: pl.name, pack: packSummary(S.pack) });
-    toast(`${pl.name} joined 👋`);
+    toast(`${pl.name} joined`);
     broadcastState();
   } else if (m.t === 'ready') {
     const pl = playerById(pid); if (!pl) return;
@@ -1163,7 +1023,8 @@ function go(name) {
   stopPreview(); stopScene();
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 'scr-' + name;
   S.screen = name;
-  $('#leaveBtn').hidden = !S.inGame || name === 'maker';
+  $('#leaveBtn').hidden = !S.inGame || name === 'maker'; $('#steps').hidden = !S.inGame;
+  $('#mkOpen').classList.toggle('on', name === 'maker'); $('#navPlay').classList.toggle('on', name !== 'maker');
   renderSteps();
   if (name === 'home') renderHome();
   if (name === 'lobby') renderLobby();
@@ -1224,7 +1085,7 @@ function renderHome() {
   if (/join=/.test(location.hash) && code) {
     $('#joinCode').value = code;
     $('#joinPanel').classList.add('hot');
-    $('#heroTitle').innerHTML = 'You\'ve been invited<br>to a <em>dub session.</em>';
+    $('#heroTitle').textContent = 'You\'re invited to a dub';
     $('#heroSub').textContent = 'Type your name and hit Join. Then get the pack from the host, pick a role, and start recording.';
     document.querySelector('#scr-home .two').prepend($('#joinPanel'));
   }
@@ -1238,19 +1099,6 @@ function packCard(p, onclick) {
     el('div', { class: 'body' }, el('b', {}, p.title), el('div', { class: 'meta' }, `${p.lines.length} lines · ${p.characters.length} actors`)));
 }
 
-async function readPackFiles(files, msgEl) {
-  const zips = [...files].filter(f => /\.zip$/i.test(f.name));
-  if (!zips.length) { toast('Pick a .zip file. For an unzipped pack, use "Choose folder".'); return []; }
-  const out = [];
-  for (const f of zips) {
-    msgEl.textContent = `Reading ${f.name}…`;
-    try { out.push(...await loadZip(f)); } catch (e) { console.error(e); toast(`${f.name} isn't a readable zip.`); }
-  }
-  const none = 'No pack found in there. A pack needs line files (like 01_Name.txt or .ini) next to their audio (01_Name.wav).';
-  msgEl.textContent = out.length ? '' : none;
-  if (!out.length) toast(none, 8000);   // the little message under the drop box is easy to miss
-  return out;
-}
 async function hostGotPacks(added) {
   if (!added.length) return;
   if (S.packs.length === 1 || added.length === 1) hostPack(added[0]);
@@ -1267,20 +1115,21 @@ function hostPack(p) {
   history.replaceState(null, '', location.pathname + location.search);
   go('lobby');
 }
-function wireDrop(dropEl, zipIn, folderBtn, dirIn, msgEl, onPacks) {
-  zipIn.onchange = async e => { const f = [...e.target.files]; e.target.value = ''; onPacks(await readPackFiles(f, msgEl)); };
-  folderBtn.onclick = e => { e.preventDefault(); dirIn.click(); };
-  dirIn.onchange = async e => { const f = [...e.target.files]; e.target.value = ''; const r = await loadFolder(f); msgEl.textContent = r.length ? '' : 'No _pack_info.ini in that folder.'; onPacks(r); };
-  ['dragenter', 'dragover'].forEach(t => dropEl.addEventListener(t, e => { e.preventDefault(); dropEl.classList.add('over'); }));
-  ['dragleave', 'drop'].forEach(t => dropEl.addEventListener(t, e => { e.preventDefault(); dropEl.classList.remove('over'); }));
-  dropEl.addEventListener('drop', async e => onPacks(await readPackFiles(e.dataTransfer.files, msgEl)));
-}
-wireDrop($('#drop'), $('#zipIn'), $('#folderBtn'), $('#dirIn'), $('#loadMsg'), added => { if (needName()) return; hostGotPacks(added); });
-wireDrop($('#drop2'), $('#zipIn2'), $('#folderBtn2'), $('#dirIn2'), $('#loadMsg2'), added => {
+function guestGotPacks(added) {
   const match = S.packs.find(p => p.fp === S.hostPack?.fp);
-  if (match) { usePack(match); toast('Pack matches! ✅'); onStateChanged(true); renderLobby(); }
+  if (match) { usePack(match); toast('Same pack as the host. You\'re in.'); onStateChanged(true); renderLobby(); }
   else if (added.length) $('#loadMsg2').textContent = `That's "${added[0].title}", but the host is playing "${S.hostPack.title}". Load the same pack as the host.`;
-});
+}
+for (const [any, folderBtn, dir] of [['#zipIn', '#folderBtn', '#dirIn'], ['#zipIn2', '#folderBtn2', '#dirIn2']]) {
+  $(any).onchange = e => { const f = [...e.target.files]; e.target.value = ''; openAnything(f); };
+  $(folderBtn).onclick = e => { e.preventDefault(); $(dir).click(); };
+  $(dir).onchange = async e => {
+    const f = [...e.target.files]; e.target.value = ''; if (!f.length) return;
+    const packs = await loadFolder(f);
+    if (!packs.length) return showCheck([{ name: f[0].webkitRelativePath.split('/')[0] || 'Folder', state: 'bad', text: 'There is no dub pack in this folder.', fix: 'A pack has line files (01_Name.ini or .txt) next to their sounds (01_Name.wav).' }]);
+    if (S.screen === 'lobby') guestGotPacks(packs); else if (!needName()) hostGotPacks(packs);
+  };
+}
 $('#joinBtn').onclick = () => {
   if (needName()) return;
   const code = parseCode($('#joinCode').value);
@@ -1305,6 +1154,7 @@ function renderLobby() {
   $('#lpMeta').textContent = `${sum.lines} lines · ${actors} actor${actors > 1 ? 's' : ''} in this clip` + (sum.authors?.length ? ` · pack by ${sum.authors.join(', ')}` : '') + (sum.readme ? ` · ${sum.readme}` : '');
   $('#lpThumb').style.backgroundImage = S.pack?.iconUrl ? `url("${S.pack.iconUrl}")` : '';
 
+  renderPackCheck();
   $('#needPack').hidden = !!S.pack;
   $('#needTitle').textContent = sum.title;
 
@@ -1331,9 +1181,9 @@ function renderLobby() {
   }
 
   if (S.isHost && S.pack?.madeZip)             // a pack made in the Pack Maker: friends need the zip too
-    ib.append(el('button', { class: 'wide', style: 'margin-top:10px', onclick: () => download(S.pack.madeZip.zip, S.pack.madeZip.name) }, '⬇ Download this pack to send your friends'));
+    ib.append(el('button', { class: 'wide', style: 'margin-top:10px', onclick: () => download(S.pack.madeZip.zip, S.pack.madeZip.name) }, 'Download this pack to send your friends'));
   if (S.isHost && S.pack?.video && S.players.length === 1)   // editing swaps the pack, so only before friends join
-    ib.append(el('button', { class: 'wide', style: 'margin-top:10px', onclick: () => mkFromPack(S.pack) }, '✏️ Edit this pack'));
+    ib.append(el('button', { class: 'wide', style: 'margin-top:10px', onclick: () => mkFromPack(S.pack) }, 'Edit this pack'));
   // players
   const pl = $('#plist'); pl.innerHTML = '';
   for (const p of S.players) {
@@ -1356,7 +1206,7 @@ function renderLobby() {
     let action;
     if (S.isHost) {
       action = el('select', { onchange: e => assignRole(e.target.value, ch) },
-        el('option', { value: '' }, '— nobody (original voice) —'),
+        el('option', { value: '' }, 'Original voice'),
         S.players.map(p => el('option', { value: p.id, selected: owner === p.id }, p.id === S.me.id ? `${p.name} (you)` : p.name)));
     } else if (owner === S.me.id) action = el('button', { onclick: () => sendTo(NET.hostConn, { t: 'drop', char: ch }), disabled: !S.pack }, 'Give up role');
     else if (!owner || !playerById(owner)?.online) action = el('button', { class: 'primary', disabled: !S.pack, onclick: () => sendTo(NET.hostConn, { t: 'claim', char: ch }) }, 'Take this role');
@@ -1376,7 +1226,7 @@ function renderLobby() {
     if (notReady.length) sb.append(el('p', { class: 'meta' }, `Still loading the pack: ${notReady.join(', ')}.`));
     if (open.length) sb.append(el('p', { class: 'meta' }, `Nobody has: ${open.join(', ')}. Anyone can record those lines, or they keep the original voice.`));
   } else {
-    sb.append(el('div', { class: 'panel', style: 'text-align:center' }, S.pack ? '⏳ Waiting for the host to start…' : '📦 Load the pack above to get ready.'));
+    sb.append(el('div', { class: 'panel', style: 'text-align:center' }, S.pack ? 'Waiting for the host to start…' : 'Load the pack above to get ready.'));
   }
 }
 
@@ -1419,7 +1269,7 @@ async function renderLine() {
   $('#lineCaption').textContent = line.caption || '…';
   $('#lineChar').textContent = line.chars.join(' & ');
   const up = $('#lineUp');
-  up.textContent = owner ? `🎙 ${nameOf(owner)}${owner === S.me.id ? ' (you)' : ''}` : '🎙 open role';
+  up.textContent = owner ? `${nameOf(owner)}${owner === S.me.id ? ' (you)' : ''}` : 'open role';
   up.style.background = owner ? colorOf(owner) : '#ccc';
   $('#lineCount').textContent = `${pos >= 0 ? pos + 1 : '–'} / ${vis.length}` + (line.ts.length ? `  ·  @ ${line.ts[0].toFixed(1)}s` : '');
   $('#bPrev').disabled = pos <= 0;
@@ -1433,7 +1283,7 @@ async function renderLine() {
   await refBuf(line).catch(() => null);            // the window needs the original's length
   if (curLine() !== line || recState !== 'idle') return;
   drawWave(line);
-  if (V.ok && !P.running && S.screen === 'record') vSeek(Math.max(0, (line.ts[0] ?? 0) - SCENE_LEAD));   // park the video on this line's clip
+  if (V.ok && !P.running && S.screen === 'record') vSeek(line.ts[0] ?? 0);   // park the video on this line's clip
   const url = await lineImg(line);
   if (curLine() === line) $('#lineImg').src = url;
 }
@@ -1448,7 +1298,7 @@ function renderList() {
       el('span', { class: 'tx' }, hasName(line) ? '' : el('b', {}, line.chars[0] + ': '), line.caption),
       el('span', { class: 'st' }, line.take ? '✓' : ''));
     ol.append(li);
-    if (i === S.idx) requestAnimationFrame(() => li.scrollIntoView({ block: 'nearest' }));
+    if (i === S.idx) requestAnimationFrame(() => showInList(li));
   }
 }
 function renderProgress() {
@@ -1494,9 +1344,20 @@ function step(d) {
   stopPreview(); stopScene(); S.idx = S.pack.lines.indexOf(nx); renderLine(); renderList();
 }
 // Timing for the booth's stage clips (seconds)
-const ORIG_LEAD = 0.3;    // Original starts this much before the line
-const SCENE_LEAD = 0.8;   // In scene starts this much before the line (the video may land a bit later)
+const ORIG_LEAD = 0.3;    // Original starts up to this much before the line
+const SCENE_LEAD = 0.8;   // In scene starts up to this much before the line
 const END_PAD = 0.1;      // how long a clip keeps going after the line ends (kept tiny on purpose)
+// Where a line's own clip starts and stops: a bit of room around it, but never reaching into the clips next to it.
+async function clipRange(line, lead, len) {
+  const ts = line.ts[0] ?? 0, i = S.pack.lines.indexOf(line);
+  let from = Math.max(0, ts - lead), until = ts + len + END_PAD;
+  for (const l of S.pack.lines.slice(Math.max(0, i - 4), i)) {
+    const ref = await refBuf(l).catch(() => null);
+    for (const t of l.ts) if (t < ts) from = Math.max(from, Math.min(ts, t + (ref?.duration ?? 1e9)));
+  }
+  const next = S.pack.lines.slice(i + 1).find(l => l.ts[0] >= ts + len - 0.05); if (next) until = Math.min(until, Math.max(ts + len, next.ts[0]));
+  return { from, until: until - 0.03 };          // one frame early, so the next clip never flashes
+}
 const REC_TAIL = 0.5;     // the mic keeps recording this much longer, so a late finish isn't cut (silence gets trimmed)
 function hideStage() { $('#stageCv').hidden = true; $('#stageVid').hidden = true; }
 // Play the original line: its clip on the stage with the original voice and the music.
@@ -1510,8 +1371,9 @@ async function playOriginal() {
   drawLoading(sc, 'Loading scene…');
   await withTimeout(Promise.all([loadVideo(S.pack).catch(() => null), backBuf(S.pack).catch(() => null)]), 20000);
   if (curLine() !== line || sc.hidden) return;   // moved on while it loaded
-  const ts = line.ts[0] ?? 0;
-  startShow(Math.max(0, ts - ORIG_LEAD), { canvas: sc, until: ts + ref.duration + END_PAD, captions: false, only: line, useRef: true,
+  const { from, until } = await clipRange(line, ORIG_LEAD, ref.duration);
+  if (curLine() !== line || sc.hidden) return;
+  startShow(from, { canvas: sc, until, captions: false, only: line, useRef: true,
     onEnd: hideStage });
 }
 function playTake() {
@@ -1526,8 +1388,9 @@ async function playInScene() {
   drawLoading(sc, 'Loading scene…');
   await withTimeout(Promise.all([loadVideo(S.pack).catch(() => null), backBuf(S.pack).catch(() => null), refBuf(line).catch(() => null)]), 20000);
   if (curLine() !== line || sc.hidden) return;   // moved on while it loaded
-  const ts = line.ts[0] ?? 0, len = (line.take?.buf || line.refBuf)?.duration || 2;
-  startShow(Math.max(0, ts - SCENE_LEAD), { canvas: sc, until: ts + len + END_PAD, captions: false, only: line, onEnd: hideStage });   // just this line's own clip
+  const { from, until } = await clipRange(line, SCENE_LEAD, (line.take?.buf || line.refBuf)?.duration || 2);
+  if (curLine() !== line || sc.hidden) return;
+  startShow(from, { canvas: sc, until, captions: false, only: line, onEnd: hideStage });   // just this line's own clip
 }
 function stopScene() { if (P.canvas === $('#stageCv')) stopShow(true); hideStage(); }
 
@@ -1563,7 +1426,7 @@ function matchPct(line) {                     // same measure the judges use: le
 }
 // Live mic while recording: a smooth glowing ribbon that grows behind the playhead.
 function drawLiveWave(g, x, pps, mid, H) {
-  g.fillStyle = 'rgba(63,216,255,.05)'; g.fillRect(0, 0, x, H);              // the part you've already recorded
+  g.fillStyle = 'rgba(127,220,255,.07)'; g.fillRect(0, 0, x, H);              // the part you've already recorded
   if (recLive.length > 1) {
     let pk = 0.15; for (const r of recLive) pk = Math.max(pk, r.a);           // floor keeps quiet rooms from looking huge
     const k = mid * 0.9 / pk;
@@ -1576,19 +1439,19 @@ function drawLiveWave(g, x, pps, mid, H) {
       const [xl, al] = pts.at(-1); g.lineTo(xl, mid - sign * al);
     };
     const grad = g.createLinearGradient(0, mid - mid * 0.9, 0, mid + mid * 0.9);
-    grad.addColorStop(0, '#b8f4ff'); grad.addColorStop(0.5, '#3fd8ff'); grad.addColorStop(1, '#b8f4ff');
+    grad.addColorStop(0, '#b8f4ff'); grad.addColorStop(0.5, '#7fdcff'); grad.addColorStop(1, '#b8f4ff');
     g.beginPath(); g.moveTo(pts[0][0], mid);
     edge(1); pts.reverse(); g.lineTo(pts[0][0], mid + pts[0][1]); edge(-1); g.closePath();   // top edge, then back along the bottom
-    g.save(); g.shadowColor = '#3fd8ff'; g.shadowBlur = 14; g.globalAlpha = 0.9; g.fillStyle = grad; g.fill(); g.restore();
+    g.save(); g.shadowColor = '#7fdcff'; g.shadowBlur = 14; g.globalAlpha = 0.9; g.fillStyle = grad; g.fill(); g.restore();
   }
-  g.save(); g.shadowColor = '#ff3d57'; g.shadowBlur = 10; g.fillStyle = '#ff3d57';   // playhead
+  g.save(); g.shadowColor = '#ff6a55'; g.shadowBlur = 10; g.fillStyle = '#ff6a55';   // playhead
   g.fillRect(x - 1, 0, 2, H); g.beginPath(); g.arc(x, 6, 5, 0, Math.PI * 2); g.fill(); g.restore();
 }
 function drawWave(line, elapsed = null) {
   const cv = $('#wave'), g = cv.getContext('2d'), W = cv.width, H = cv.height, mid = H / 2 - 8;
-  g.fillStyle = '#0a080d'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#071b21'; g.fillRect(0, 0, W, H);
   if (!line?.refBuf) {
-    $('#winLabel').textContent = line?.audio ? 'LOADING…' : 'NO ORIGINAL AUDIO FOR THIS LINE'; $('#winTime').textContent = '';
+    $('#winLabel').textContent = line?.audio ? 'Loading…' : 'This line has no original voice'; $('#winTime').textContent = '';
     if (line?.audio) refBuf(line).then(() => curLine() === line && recState === 'idle' && line.refBuf && drawWave(line)).catch(() => {});
     return;
   }
@@ -1598,12 +1461,12 @@ function drawWave(line, elapsed = null) {
   const span = Math.max(win, take ? line._lead + take.duration + Math.max(0, line.take.nudge || 0) / 1000 : 0, elapsed ?? 0) + 0.2;
   const pps = W / span;
   // seconds grid + the record window (everything after it is greyed out)
-  g.font = '18px "JetBrains Mono", monospace'; g.textBaseline = 'bottom';
-  for (let s = 0; s <= span; s++) { g.fillStyle = '#211c29'; g.fillRect(Math.round(s * pps), 0, 1, H); g.fillStyle = '#5a4f66'; g.fillText(s + 's', s * pps + 4, H - 2); }
-  g.fillStyle = '#2c2636'; g.fillRect(0, mid, W, 1);
+  g.font = '18px Figtree, sans-serif'; g.textBaseline = 'bottom';
+  for (let s = 0; s <= span; s++) { g.fillStyle = '#174450'; g.fillRect(Math.round(s * pps), 0, 1, H); g.fillStyle = '#7fa9b1'; g.fillText(s + 's', s * pps + 4, H - 2); }
+  g.fillStyle = '#1c4b58'; g.fillRect(0, mid, W, 1);
   g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(win * pps, 0, W, H);
-  waveBars(g, line._mono, sr, 0, pps, mid, '#ff4fd8', elapsed == null ? 0.55 : 0.3);   // dimmed while recording so your voice stands out
-  if (take) waveBars(g, take.getChannelData(0), take.sampleRate, line._lead + (line.take.nudge || 0) / 1000, pps, mid, '#3fd8ff', 0.75);   // lined up with the original's first word
+  waveBars(g, line._mono, sr, 0, pps, mid, '#ffd23f', elapsed == null ? 0.55 : 0.3);   // dimmed while recording so your voice stands out
+  if (take) waveBars(g, take.getChannelData(0), take.sampleRate, line._lead + (line.take.nudge || 0) / 1000, pps, mid, '#7fdcff', 0.75);   // lined up with the original's first word
   if (elapsed != null) drawLiveWave(g, elapsed * pps, pps, mid, H);
   else {
     const pct = matchPct(line);
@@ -1611,7 +1474,7 @@ function drawWave(line, elapsed = null) {
     $('#winTime').textContent = pct == null ? '' : `match ${pct}%`;
     $('#winTime').style.color = pct == null ? '' : pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--red2)';
   }
-  $('#winLabel').textContent = `${win.toFixed(1)}s WINDOW`;
+  $('#winLabel').textContent = `${win.toFixed(1)} seconds`;
 }
 
 /* ---------------- Voice effects ----------------
@@ -1735,7 +1598,8 @@ async function openMicSettings() {
   };
   tick();
 }
-$('#micBtn').onclick = openMicSettings;
+$('#micBtn').onclick = $('#navMic').onclick = () => { if (recState === 'idle') openMicSettings(); };
+$('#navPlay').onclick = () => { if (recState === 'idle') go(S.inGame ? S.phase : 'home'); };
 $('#micClose').onclick = () => $('#micDlg').close();
 $('#micSel').onchange = e => { MIC.deviceId = e.target.value; saveMic(); getMic().catch(err => toast(micError(err), 7000)); };
 $('#micVol').oninput = e => { MIC.gain = +e.target.value; $('#micVolTxt').textContent = Math.round(MIC.gain * 100) + '%'; if (micGain) micGain.gain.value = MIC.gain; saveMic(); };
@@ -1807,7 +1671,7 @@ async function toggleRec() {
     fitCanvas(sc); sc.hidden = false; drawLoading(sc, 'Getting the scene ready…');
     await Promise.all([prep, withSnd ? backBuf(S.pack).catch(() => null) : null]);
     if (cancelCount || curLine() !== line) { stopScene(); recState = 'idle'; setRecUI(); return; }
-    await startShow(ts, { canvas: sc, until: ts + win + END_PAD, captions: false, only: line, useRef: true, silent: !withSnd,
+    await startShow(ts, { canvas: sc, until: (await clipRange(line, 0, win)).until, captions: false, only: line, useRef: true, silent: !withSnd,
       onEnd: hideStage });
   }
   const chunks = [];
@@ -1952,25 +1816,25 @@ function vPause() { try { V.el?.pause(); } catch {} }
 function vRate(r) { try { if (V.el && Math.abs((V.el.playbackRate || 1) - r) > 0.02) V.el.playbackRate = r; } catch {} }
 // Jump the video to t and wait until it settles. HD .ogv lands a little off (up to ~0.5s),
 // so we accept where it lands and the caller starts the sound from that exact spot.
-function vSeekWait(t, timeout = 8000) {
-  return new Promise(res => {
-    if (!V.ok) return res(t);
-    vPause(); vRate(1);
-    const target = vClampT(t), t0 = performance.now();
-    if (!vSeeking() && Math.abs(vTime() - target) < 0.6) return res(vTime());   // already parked here
-    vSeek(target);
-    let last = -1, steady = 0;
-    const chk = () => {
-      const now = vTime();
-      // settled: near the target -> go quickly; parked further off (ogv lands on a keyframe) -> give it ~0.5s, then go anyway
-      if (!vSeeking() && Math.abs(now - last) < 0.01) { if (++steady >= (Math.abs(now - target) < 1.5 ? 2 : 12)) return res(now); }
-      else steady = 0;
-      last = now;
-      if (performance.now() - t0 > timeout) return res(target);
-      setTimeout(chk, 40);
-    };
-    setTimeout(chk, 60);
-  });
+async function vSeekWait(t, timeout = 8000) {
+  if (!V.ok) return t;
+  vPause(); vRate(1);
+  const target = vClampT(t), t0 = performance.now(), late = () => performance.now() - t0 > timeout;
+  // ogv's picture trails its clock by a frame or two, so it has to run a little past the spot to show the right clip
+  const past = V.kind === 'ogv' && target > 0 ? 0.1 : -0.03, ahead = vTime() - target;
+  if (!vSeeking() && ahead > (past > 0 ? 0.05 : -0.04) && ahead < (past > 0 ? 0.2 : 0.04)) return vTime();   // already parked here
+  vSeek(target);
+  await sleep(60);
+  for (let last = -1, steady = 0; !late(); await sleep(40)) {
+    const now = vTime();
+    // settled: near the target -> go quickly; parked further off (ogv lands on a keyframe) -> give it ~0.5s, then go anyway
+    if (!vSeeking() && Math.abs(now - last) < 0.01) { if (++steady >= (Math.abs(now - target) < 1.5 ? 2 : 12)) break; }
+    else steady = 0;
+    last = now;
+  }
+  // landed early (a keyframe inside the clip before): run on, still behind the loading screen, up to the exact spot
+  if (target - vTime() > (past > 0 ? -0.05 : 0.06) && target - vTime() < 6) { vPlay(); while (vTime() < target + past && !late()) await sleep(10); vPause(); }
+  return late() ? target : vTime();
 }
 $('#vidIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2011,7 +1875,7 @@ function drawCaption(g, t) {
   const active = activeCaps(t);
   if (!active.length) return;
   const W = g.canvas.width, H = g.canvas.height, fs = Math.round(W / 32);
-  g.font = `600 ${fs}px "Bricolage Grotesque", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `600 ${fs}px Figtree, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   active.slice(-2).forEach((l, i, arr) => {
     const txt = hasName(l) ? l.caption : `${l.chars[0]}: ${l.caption}`;
     const y = H - fs * 1.4 - (arr.length - 1 - i) * fs * 1.8;
@@ -2057,7 +1921,7 @@ let showToken = 0;
 function drawLoading(canvas, text) {
   const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
   g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#c9bdd6'; g.font = `600 ${Math.round(W / 34)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#f3fbfa'; g.font = `600 ${Math.round(W / 34)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, W / 2, H / 2);
 }
 async function startShow(offset = 0, opts = {}) {
@@ -2074,7 +1938,7 @@ async function startShow(offset = 0, opts = {}) {
     const landed = await vSeekWait(offset);
     if (my !== showToken) return;
     P.starting = false;
-    if (Math.abs(landed - offset) < 1.5) offset = landed;   // start the sound where the video actually is
+    const off = Math.abs(landed - offset); if (off > 0.15 && off < 1.5) offset = landed;   // start the sound where the video actually is
   }
   P.useEl = mountVideo(canvas === $('#stageCv') ? $('#stageVid') : $('#premVid'));
   P.capKey = null; P.drawKey = null;
@@ -2216,7 +2080,7 @@ $('#optCaps').onchange = () => !P.running && draw(P.offset, $('#cv'));
 
 /* ---- save the dub as a video file (records in real time) ---- */
 $('#pExport').onclick = () => {
-  if (P.exporting) { stopShow(); return; }
+  if (P.exporting) { if (P.rec.state === 'inactive') { P.cancelled = true; stopShow(true); P.rec.onstop(); } else stopShow(); return; }
   const cv = $('#cv');
   if (!cv.captureStream || !window.MediaRecorder) return toast('This browser can\'t record video. Try Chrome or Firefox.');
   ac();
@@ -2226,18 +2090,18 @@ $('#pExport').onclick = () => {
   const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6 } : undefined);
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   rec.onstop = () => {
-    P.exporting = false; $('#pExport').textContent = '⬇ Save as video'; updateBar(P.offset);
+    P.exporting = false; $('#pExport').textContent = 'Save as video'; updateBar(P.offset);
     stream.getVideoTracks().forEach(t => t.stop());
     if (P.cancelled) { toast('Video save cancelled.'); return; }
     const type = rec.mimeType || 'video/webm';
     download(new Blob(chunks, { type }), `${slug(S.pack.title)}-dub.${type.includes('mp4') ? 'mp4' : 'webm'}`);
-    toast('Your dub is downloading! 🎬');
+    toast('Your dub is downloading!');
   };
   Object.assign(P, { exporting: true, cancelled: false, rec });
   $('#pExport').textContent = '✕ Cancel';
   toast('Recording the dub in real time. Keep this tab open and visible until it finishes.', 6000);
-  rec.start(500);
-  startShow(0);
+  // start writing once the scene is really running, or the file opens with a leftover picture
+  startShow(0).then(() => { if (P.exporting && P.running && rec.state === 'inactive' && !P.cancelled) rec.start(500); });
 };
 
 function renderScoreboard() {
@@ -2297,9 +2161,10 @@ $('#impTakes').onchange = async e => {
 
 window.addEventListener('beforeunload', e => { if (!S.leaving && S.inGame && (S.isHost || S.pack?.lines.some(l => l.take))) { e.preventDefault(); e.returnValue = ''; } });
 </script>
-<script src="maker.js"></script>
-<script src="library.js"></script>
-<script src="takes.js"></script>
+<script src="files.js?v=28.12"></script>
+<script src="maker.js?v=28.12"></script>
+<script src="library.js?v=28.12"></script>
+<script src="takes.js?v=28.12"></script>
 <script>go('home');</script>
 </body>
 </html>
