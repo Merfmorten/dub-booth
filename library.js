@@ -38,7 +38,8 @@ async function rememberPack(p) {
 async function savedPack(fp) {
   const have = S.packs.find(p => p.fp === fp); if (have) return have;
   const row = await libDb('packs', 'readonly', s => s.get(fp)).catch(() => null); if (!row) return null;
-  return (await loadZip(new File([row.zip], row.title + '.zip'))).find(p => p.fp === fp) || null;
+  const packs = await loadZip(new File([row.zip], row.title + '.zip'));
+  return packs.find(p => p.fp === fp) || (packs.length === 1 ? packs[0] : null);   // saved before a fix that changed its fingerprint
 }
 
 /* ---- dubs: every take of a game, saved as you go ---- */
@@ -72,17 +73,23 @@ async function openDub(d) {
   }
   setPhase('record');
 }
+const libUrls = [];
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 async function renderLibrary() {
   const [packs, dubs] = await Promise.all([libAll('packs'), libAll('dubs')]);
-  const row = (title, meta, open, label, del) => el('li', { onclick: open }, el('span', { class: 'tx' }, el('b', {}, title)), el('span', { class: 'meta' }, meta), el('button', {}, label),
-    el('button', { title: 'Delete', onclick: e => { e.stopPropagation(); if (confirm(`Delete "${title}" from this browser?`)) del().then(renderLibrary); } }, '✕'));
+  const icons = new Map(packs.map(p => [p.fp, p.icon]));
+  for (const u of libUrls.splice(0)) URL.revokeObjectURL(u);
+  const card = (icon, title, meta, open, label, del) => {
+    const url = icon && URL.createObjectURL(icon); if (url) libUrls.push(url);
+    return el('li', { onclick: open }, el('div', { class: 'thumb', style: url ? `background-image:url("${url}")` : '' }), el('div', { class: 'body' }, el('b', {}, title), el('span', { class: 'meta' }, meta),
+      el('div', { class: 'row' }, el('button', { class: 'primary' }, label), el('button', { title: `Delete ${title}`, onclick: e => { e.stopPropagation(); if (confirm(`Delete "${title}" from this browser?`)) del().then(renderLibrary); } }, 'Delete'))));
+  };
   $('#library').hidden = !packs.length && !dubs.length;
-  $('#libPacks').replaceChildren(...packs.map(p => row(p.title, `${p.lines} lines · ${p.actors} actors · ${(p.zip.size / 1e6).toFixed(0)} MB`,
-    async () => { if (needName()) return; try { const q = await savedPack(p.fp); if (q) hostPack(q); else toast('That saved pack is damaged. Load the zip again.'); } catch (e) { console.error(e); toast('Couldn\'t open that pack.'); } }, 'Play', () => libDel('packs', p.fp))),
-    packs.length ? '' : el('li', { class: 'meta', style: 'cursor:default' }, 'Packs you play show up here.'));
-  $('#libDubs').replaceChildren(...dubs.map(d => row(d.title, `${d.takes.length}/${d.total} lines · ${ago(d.when)}`, () => openDub(d), 'Continue', () => libDel('dubs', d.id))),
-    dubs.length ? '' : el('li', { class: 'meta', style: 'cursor:default' }, 'Your recordings are saved here as you go.'));
+  $('#libPacks').replaceChildren(...packs.map(p => card(p.icon, p.title, `${p.lines} lines, ${p.actors} character${p.actors > 1 ? 's' : ''}, ${(p.zip.size / 1e6).toFixed(0)} MB`,
+    async () => { if (needName()) return; try { const q = await savedPack(p.fp); if (q) hostPack(q); else toast('That saved pack is damaged. Load it again.'); } catch (e) { console.error(e); toast('Couldn\'t open that pack.'); } }, 'Play', () => libDel('packs', p.fp))),
+    packs.length ? '' : el('li', { class: 'none' }, 'Packs you play show up here.'));
+  $('#libDubs').replaceChildren(...dubs.map(d => card(icons.get(d.fp), d.title, `${d.takes.length} of ${d.total} lines, ${ago(d.when)}`, () => openDub(d), 'Continue', () => libDel('dubs', d.id))),
+    dubs.length ? '' : el('li', { class: 'none' }, 'Your recordings are saved here as you go.'));
 }
 
 /* ---- sending the pack to friends ----
@@ -133,9 +140,9 @@ $('#getPack').onclick = async () => {
     const p = (await loadZip(file)).find(x => x.fp === want);
     if (!p) throw new Error('it arrived damaged');
     msg.textContent = '';
-    usePack(p); toast('Got the pack! ✅'); onStateChanged(true); renderLobby();
+    usePack(p); toast('Got the pack!'); onStateChanged(true); renderLobby();
   } catch (e) { console.warn(e); msg.textContent = e.message === 'cancelled' ? '' : `Couldn't get the pack: ${e.message}. Try again, or load the zip yourself.`; }
-  b.textContent = '⬇ Get it from the host';
+  b.textContent = 'Get it from the host';
 };
 
 /* ---- leaving / removing ---- */
